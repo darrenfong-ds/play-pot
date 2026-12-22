@@ -10,7 +10,7 @@ import { asTheme, THEME_CLASSES, THEME_KEY, type Theme } from "./theme-key";
 // first paint in layout.tsx.
 // The order of the buttons. The numbers are saved on phones, so they never change.
 const THEMES: Theme[] = ["1", "3", "4", "2"];
-const NAMES: Record<Theme, string> = { "1": "Jolly", "2": "Darren", "3": "Breezy", "4": "Bubbly" };
+const NAMES: Record<Theme, string> = { "1": "Jolly", "2": "Shadowy", "3": "Breezy", "4": "Bubbly" };
 // Theme 2 has a scene of its own; the others share the pot and change who is in it.
 const CASTS: Record<Theme, Cast> = { "1": "people", "2": "people", "3": "flowers", "4": "sea" };
 

@@ -5,7 +5,7 @@ A mobile web app I built to replace manual session tracking at the Play Pot area
 <p>
   <img src="docs/screenshots/01-inside-now-jolly.png" width="190" alt="Staff phone in the Jolly theme, a bright blue pot of characters: 12 of 15 people inside, family timers sorted by due time, one family 2 minutes over highlighted in amber" />
   &nbsp;
-  <img src="docs/screenshots/01-inside-now-quiet.png" width="190" alt="The same screen in the Darren theme: dark silhouettes in front of violet flames, one of them lit up" />
+  <img src="docs/screenshots/01-inside-now-quiet.png" width="190" alt="The same screen in the Shadowy theme: dark silhouettes in front of violet flames, one of them lit up" />
   &nbsp;
   <img src="docs/screenshots/01-inside-now-breezy.png" width="190" alt="The same screen in the Breezy theme: a porcelain pot of flowers on Peranakan tiles, with larger small print" />
   &nbsp;
@@ -17,12 +17,12 @@ A mobile web app I built to replace manual session tracking at the Play Pot area
   <img src="docs/screenshots/03-owner-dashboard.png" width="500" alt="Owner's view-only live dashboard showing each staff phone's families, headcount and timers" />
 </p>
 <p>
-  <img src="docs/screenshots/04-reset-quiet.webp" width="240" alt="Animation of Reset in the Darren theme: after the confirmation, a silhouette throws an ace of spades at the screen, which cracks like a mirror and falls away in glass shards, leaving an empty list" />
+  <img src="docs/screenshots/04-reset-quiet.webp" width="240" alt="Animation of Reset in the Shadowy theme: after the confirmation, the screen cracks like a mirror and falls away in glass shards, leaving an empty list" />
   <br />
-  <sub>Reset in the Darren theme. Each theme clears the list in its own way, and the reset is saved before the animation starts, so staff never wait for it.</sub>
+  <sub>Reset in the Shadowy theme. Each theme clears the list in its own way, and the reset is saved before the animation starts, so staff never wait for it.</sub>
 </p>
 
-<sub>Screenshots use made-up demo families. Each phone can switch between four themes: Jolly, Breezy, Bubbly (an aquarium) and Darren (a dark aura).</sub>
+<sub>Screenshots use made-up demo families. Each phone can switch between four themes: Jolly, Breezy, Bubbly (an aquarium) and Shadowy (a dark aura).</sub>
 
 ## The problem
 

@@ -2802,7 +2802,7 @@ body:has(.edit-overlay) .toast {
   }
 
   .section-heading .theme-switch button {
-    padding: 0 0.55rem;
+    padding: 0 0.4rem;
     font-size: 0.8rem;
   }
 }
@@ -2847,7 +2847,7 @@ body:has(.edit-overlay) .toast {
 /* The narrowest phones only just fit the four names beside the heading. */
 @media (max-width: 349px) {
   .section-heading .theme-switch button {
-    padding: 0 0.36rem;
+    padding: 0 0.2rem;
     font-size: 0.76rem;
   }
 
