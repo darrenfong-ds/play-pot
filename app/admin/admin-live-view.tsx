@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { AdminLiveDevice, LiveFamilyRecord } from "../live-view-core";
-import { AuraScene } from "../aura-scene";
+import { Scene, ThemeSwitch } from "../theme";
 import { formatClock, formatMinutesOver } from "../time-format";
 
 type AdminAuthState = "checking" | "locked" | "ready";
@@ -179,7 +179,7 @@ export default function AdminLiveView() {
   const activePax = activeDevices.reduce((total, device) => total + devicePax(device), 0);
 
   // Every phone numbers its own families, so the device keeps the IDs apart.
-  const auraFamilies = activeDevices.flatMap((device) =>
+  const sceneFamilies = activeDevices.flatMap((device) =>
     device.insideFamilies.map((family) => ({
       ...family,
       id: `${device.deviceId}-${family.id}`,
@@ -219,7 +219,7 @@ export default function AdminLiveView() {
   if (authState !== "ready") {
     return (
       <main className="admin-login-screen">
-        <AuraScene families={[]} />
+        <Scene families={[]} />
         <section className="admin-login-card">
           <span>PRIVATE OWNER ACCESS</span>
           <h1>PLAY POT LIVE VIEW</h1>
@@ -242,6 +242,7 @@ export default function AdminLiveView() {
             </form>
           )}
         </section>
+        <ThemeSwitch />
       </main>
     );
   }
@@ -257,7 +258,7 @@ export default function AdminLiveView() {
         <button type="button" onClick={() => void handleLogout()}>
           LOG OUT
         </button>
-        <AuraScene families={auraFamilies} />
+        <Scene families={sceneFamilies} />
       </header>
 
       <section className="admin-live-summary" aria-live="polite">
@@ -313,6 +314,7 @@ export default function AdminLiveView() {
         Anonymous live records expire after 12 hours of inactivity. Completed
         family details are not kept in this dashboard.
       </p>
+      <ThemeSwitch />
     </main>
   );
 }

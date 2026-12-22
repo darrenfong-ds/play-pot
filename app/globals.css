@@ -344,7 +344,7 @@ input::placeholder {
 .app-shell {
   --head: clamp(
     9rem,
-    calc(100svh - 14rem - var(--families) * 6.4rem - var(--records) * 4.6rem),
+    calc(100svh - 17.9rem - var(--families) * 6.4rem - var(--records) * 4.6rem),
     26rem
   );
   min-height: 100vh;
@@ -494,6 +494,45 @@ input::placeholder {
   text-align: center;
   font-size: 0.85rem;
   font-weight: 700;
+}
+
+/* ---------- Theme switch ---------- */
+
+/* Sits in the spare room above the list, well away from ENTER and OUT. */
+.theme-switch {
+  display: flex;
+  align-self: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: max-content;
+  margin: 0.4rem auto;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.content-stack > .theme-switch {
+  margin-block: 0.4rem auto;
+}
+
+.content-stack > .operating-section {
+  margin-top: 0.6rem;
+}
+
+.theme-switch button {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.theme-switch button[aria-pressed="true"] {
+  background: #fff;
+  color: #1a1440;
 }
 
 /* ---------- The list ---------- */
@@ -1498,6 +1537,11 @@ input::placeholder {
   display: grid;
   grid-template-rows: minmax(12rem, 46svh) auto;
   align-content: start;
+}
+
+/* Leaves room for the theme switch under the PIN form. */
+.guest-screen {
+  grid-template-rows: minmax(12rem, 39svh) auto;
 }
 
 .guest-screen > .aura-scene,

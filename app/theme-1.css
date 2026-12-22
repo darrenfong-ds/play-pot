@@ -1,0 +1,1046 @@
+/*
+ * Theme 1: the big blue pot. globals.css is the whole aura design (Theme 2);
+ * this file holds only what differs. :where() adds no weight, so these rules win
+ * by coming later and globals.css keeps its usual order of importance.
+ */
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/Nunito-latin.woff2") format("woff2");
+}
+
+:root:where(.theme-1) {
+  --page: #2447d8;
+  --page-deep: #1b36ad;
+  --surface: #ffffff;
+  --surface-soft: #eaf0ff;
+  --ink: #121b45;
+  --muted: #4d5880;
+  --line: #cdd7f5;
+  --field-line: #7c89b5;
+  --header: #121b45;
+  --header-soft: #26326b;
+  --sky-safe: #45dfca;
+  --sky-over: #ffc02e;
+  --sky-full: #ff8379;
+  --aqua: #45dfca;
+  --aqua-deep: #109383;
+  --teal: #08756a;
+  --teal-fill: #08756a;
+  --coral: #cf3532;
+  --coral-fill: #c62f2d;
+  --coral-dark: #9b1f1e;
+  --amber: #ffc02e;
+  --amber-soft: #fff0c2;
+  --amber-strong: #a36200;
+  --due-time: #121b45;
+  --due-overdue: #874600;
+  --green-soft: #d9f8f2;
+  --red-soft: #ffe0dd;
+  --page-shadow: rgba(10, 18, 60, 0.28);
+  --overlay: rgba(10, 18, 60, 0.72);
+  --press: 0 4px 0;
+  color-scheme: light;
+}
+
+:where(.theme-1) body {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 1.2px, transparent 1.8px) 0 0 / 83px 97px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.28) 1.7px, transparent 2.3px) 31px 44px / 127px 113px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.34) 0.9px, transparent 1.5px) 57px 19px / 61px 71px,
+    var(--page);
+  color: var(--ink);
+  font-family: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+:where(.theme-1) h1,
+:where(.theme-1) h2 {
+  font-weight: 800;
+}
+
+:where(.theme-1) button:focus-visible,
+:where(.theme-1) input:focus-visible,
+:where(.theme-1) summary:focus-visible {
+  outline: 3px solid var(--ink);
+  box-shadow: 0 0 0 3px #fff;
+}
+
+:where(.theme-1) .pot-scene {
+  position: relative;
+  min-height: 0;
+  isolation: isolate;
+}
+
+:where(.theme-1) .pot-scene::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 50%;
+  width: max(160vw, 1100px);
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.22) 0 9deg, transparent 9deg 18deg);
+  border-radius: 50%;
+  transform: translate(-50%, 50%);
+}
+
+:where(.theme-1) .pot-rim {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2.6rem;
+  overflow: visible;
+}
+
+:where(.theme-1) .pot-rim path {
+  vector-effect: non-scaling-stroke;
+}
+
+:where(.theme-1) .pot-hole {
+  fill: var(--ink);
+}
+
+:where(.theme-1) .pot-body {
+  fill: var(--page);
+}
+
+:where(.theme-1) .pot-lip {
+  fill: var(--page-deep);
+  stroke: var(--ink);
+  stroke-width: 3px;
+}
+
+:where(.theme-1) .pot-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 2px;
+}
+
+:where(.theme-1) .pot-studs {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2.6rem;
+}
+
+:where(.theme-1) .pot-studs i {
+  position: absolute;
+  width: 0.56rem;
+  height: 0.56rem;
+  margin: -0.28rem 0 0 -0.28rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: var(--ink);
+  transition: background-color 300ms ease;
+}
+
+:where(.theme-1) .pot-studs .stud-on {
+  border-color: #fff;
+  background: #fff;
+}
+
+:where(.theme-1) .pot-studs .stud-extra {
+  border-color: var(--amber);
+}
+
+:where(.theme-1) .pot-studs .stud-extra.stud-on {
+  background: var(--amber);
+}
+
+:where(.theme-1) .pot-crowd {
+  position: absolute;
+  z-index: 0;
+  inset: 0.2rem 0 0.05rem;
+  container-type: size;
+}
+
+:where(.theme-1) .fig {
+  --tall: calc(min(100cqh, 10rem) * var(--size));
+  --wide: calc(var(--tall) * 0.645);
+  position: absolute;
+  bottom: calc(var(--lift) * 0.8rem);
+  left: calc(50% + var(--seat) * min(var(--wide) * 0.8, 88cqw / var(--count)));
+  width: var(--wide);
+  height: var(--tall);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-left: calc(var(--wide) / -2);
+  transition: left 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+:where(.theme-1) .fig-child {
+  z-index: 2;
+}
+
+:where(.theme-1) .fig-child .fig-hop {
+  width: 72%;
+}
+
+:where(.theme-1) .fig-hop {
+  width: 100%;
+  display: block;
+  animation: hop-in 620ms cubic-bezier(0.3, 0.7, 0.4, 1) var(--wait, 0ms) both;
+}
+
+:where(.theme-1) .fig-art {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+:where(.theme-1) .fig-overdue .fig-art {
+  animation: bounce 900ms ease-in-out infinite;
+  animation-delay: var(--wait, 0ms);
+}
+
+:where(.theme-1) .fig-leaving .fig-hop {
+  animation: hop-out 760ms ease-in var(--wait, 0ms) both;
+}
+
+:where(.theme-1) .fig-body {
+  fill: var(--tone);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+:where(.theme-1) .fig-arm,
+:where(.theme-1) .fig-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+:where(.theme-1) .fig-hat {
+  fill: var(--hat);
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+:where(.theme-1) .fig-eyes,
+:where(.theme-1) .fig-mouth-open {
+  fill: var(--ink);
+}
+
+:where(.theme-1) .fig-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 6s linear var(--blink, 0s) infinite;
+}
+
+:where(.theme-1) .fig-cheeks {
+  fill: rgba(239, 51, 92, 0.42);
+}
+
+:where(.theme-1) .fig-tone-0 {
+  --tone: #ff9fd0;
+  --hat: #fff;
+}
+
+:where(.theme-1) .fig-tone-1 {
+  --tone: #d6f35c;
+  --hat: #7d5cff;
+}
+
+:where(.theme-1) .fig-tone-2 {
+  --tone: #b59cff;
+  --hat: #d6f35c;
+}
+
+:where(.theme-1) .fig-tone-3 {
+  --tone: #fff;
+  --hat: #ff9fd0;
+}
+
+:where(.theme-1) .fig-tone-4 {
+  --tone: #7fb4ff;
+  --hat: #fff;
+}
+
+:where(.theme-1) .pot-eyes {
+  position: absolute;
+  bottom: 0.95rem;
+  left: 50%;
+  display: flex;
+  gap: 0.6rem;
+  transform: translateX(-50%);
+}
+
+:where(.theme-1) .pot-eyes i {
+  width: 0.75rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 62% 38%, var(--ink) 0 2.6px, #fff 3.2px);
+  animation: blink 4.5s linear infinite;
+}
+
+@keyframes hop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-130%) rotate(-14deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(16%) scale(1.12, 0.86);
+  }
+  68% {
+    transform: translateY(-13%) scale(0.95, 1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes hop-out {
+  25% {
+    transform: translateY(14%) scale(1.12, 0.86);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-150%) rotate(18deg);
+  }
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(3%) scale(1.04, 0.97);
+  }
+  50% {
+    transform: translateY(-9%);
+  }
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.28) rotate(-4deg);
+  }
+}
+
+:where(.theme-1) .app-shell {
+  --head: clamp(
+    9rem,
+    calc(100svh - 17.9rem - var(--families) * 6.4rem - var(--records) * 4.6rem),
+    23rem
+  );
+}
+
+:where(.theme-1) .status-header {
+  background: linear-gradient(var(--ink) env(safe-area-inset-top), transparent 0) var(--sky-safe);
+  color: var(--ink);
+  transition: background-color 500ms ease;
+}
+
+:where(.theme-1) .status-header.mood-over {
+  background-color: var(--sky-over);
+}
+
+:where(.theme-1) .status-header.mood-full {
+  background-color: var(--sky-full);
+}
+
+:where(.theme-1) .capacity-number strong {
+  font-weight: 800;
+  animation: pop 380ms ease-out;
+}
+
+:where(.theme-1) .capacity-number.capacity-safe strong,
+:where(.theme-1) .capacity-number.capacity-full strong,
+:where(.theme-1) .capacity-number.capacity-max strong {
+  color: var(--ink);
+}
+
+:where(.theme-1) .capacity-detail span:first-child {
+  font-weight: 800;
+}
+
+:where(.theme-1) .spaces-card {
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(.theme-1) .spaces-card strong {
+  font-weight: 800;
+}
+
+:where(.theme-1) .reset-button {
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+}
+
+:where(.theme-1) .reset-label {
+  font-weight: 800;
+}
+
+:where(.theme-1) .reset-button:active {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+:where(.theme-1) .storage-alert {
+  background: var(--coral-dark);
+  font-weight: 800;
+}
+
+:where(.theme-1) .family-card {
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: var(--press) var(--ink);
+  animation: card-in 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+:where(.theme-1) .family-card-due {
+  border: 3px solid var(--amber-strong);
+}
+
+:where(.theme-1) .family-card-next {
+  outline: 3px solid var(--aqua);
+}
+
+:where(.theme-1) .timer-pill {
+  color: var(--ink);
+}
+
+:where(.theme-1) .timer-pill strong {
+  background: radial-gradient(circle, var(--surface) 0 1.32rem, transparent 1.36rem),
+    conic-gradient(var(--line) var(--used, 0%), var(--aqua-deep) 0);
+  font-weight: 800;
+}
+
+:where(.theme-1) .timer-pill span {
+  font-weight: 800;
+}
+
+:where(.theme-1) .timer-due strong {
+  border: 3px solid var(--amber-strong);
+  background: var(--amber);
+}
+
+:where(.theme-1) .stale-entry-flag {
+  border-radius: 12px;
+  font-weight: 750;
+}
+
+:where(.theme-1) .family-face {
+  position: absolute;
+  top: 0.05rem;
+  left: 0;
+  width: 1.6rem;
+  height: 2.05rem;
+  overflow: hidden;
+  border-bottom: 2.5px solid var(--ink);
+}
+
+:where(.theme-1) .family-face .fig-arm {
+  display: none;
+}
+
+:where(.theme-1) .family-id {
+  font-weight: 800;
+}
+
+:where(.theme-1) .family-times {
+  font-weight: 750;
+}
+
+:where(.theme-1) .visual-note {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:where(.theme-1) .visual-missing {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+:where(.theme-1) .out-button {
+  border: 2px solid var(--coral);
+  border-radius: 15px;
+  color: var(--coral-dark);
+  font-weight: 800;
+}
+
+:where(.theme-1) .out-button:active {
+  background: #ffc4bf;
+}
+
+:where(.theme-1) .empty-state strong {
+  font-weight: 800;
+}
+
+:where(.theme-1) .family-editor summary {
+  color: var(--ink);
+}
+
+:where(.theme-1) .edit-cue {
+  border-radius: 50%;
+  color: var(--ink);
+}
+
+:where(.theme-1) .edit-cue-open {
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+:where(.theme-1) .stepper-label {
+  font-weight: 800;
+}
+
+:where(.theme-1) .time-limit-editor > span {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+:where(.theme-1) .stepper button {
+  border-radius: 50%;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:where(.theme-1) .time-limit-editor button {
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+:where(.theme-1) .stepper strong {
+  font-weight: 800;
+}
+
+:where(.theme-1) .time-limit-editor strong {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+:where(.theme-1) .field-label {
+  font-weight: 800;
+}
+
+:where(.theme-1) .field-label span {
+  font-weight: 650;
+}
+
+:where(.theme-1) .text-input {
+  border: 2px solid var(--field-line);
+  border-radius: 15px;
+  color: var(--ink);
+}
+
+:where(.theme-1) .text-input:focus {
+  border-color: var(--ink);
+}
+
+:where(.theme-1) .cancel-correction,
+:where(.theme-1) .save-correction {
+  font-weight: 800;
+}
+
+:where(.theme-1) .cancel-correction {
+  color: var(--ink);
+}
+
+:where(.theme-1) .save-correction {
+  background: var(--teal-fill);
+}
+
+:where(.theme-1) .recent-out-section details {
+  background: var(--page-deep);
+  color: #fff;
+}
+
+:where(.theme-1) .recent-out-section summary::after {
+  font-weight: 800;
+}
+
+:where(.theme-1) .recent-out-section summary strong {
+  font-weight: 800;
+}
+
+:where(.theme-1) .recent-out-section summary em {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:where(.theme-1) .recent-out-section summary small {
+  font-weight: 650;
+}
+
+:where(.theme-1) .recent-out-card {
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+:where(.theme-1) .recent-out-main > div > strong {
+  font-weight: 800;
+}
+
+:where(.theme-1) .recent-out-main p {
+  font-weight: 800;
+}
+
+:where(.theme-1) .restore-button,
+:where(.theme-1) .delete-recent-button,
+:where(.theme-1) .delete-all-recent-button {
+  font-weight: 800;
+}
+
+:where(.theme-1) .restore-button {
+  background: var(--teal-fill);
+}
+
+:where(.theme-1) .delete-recent-button {
+  border: 2px solid var(--coral);
+  color: var(--coral-dark);
+}
+
+:where(.theme-1) .delete-all-recent-button {
+  color: var(--coral-dark);
+}
+
+:where(.theme-1) .entry-dock {
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -3px 0 var(--ink);
+}
+
+:where(.theme-1) .count-stepper {
+  border-radius: 999px;
+}
+
+:where(.theme-1) .count-stepper button {
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--page);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+:where(.theme-1) .count-stepper button:disabled {
+  color: var(--ink);
+}
+
+:where(.theme-1) .count-stepper-value strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+:where(.theme-1) .count-stepper-value small {
+  font-weight: 750;
+}
+
+:where(.theme-1) .commit-family-button {
+  height: 2.75rem;
+  border-radius: 16px;
+  background: var(--aqua);
+  box-shadow: var(--press) var(--aqua-deep);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:where(.theme-1) .commit-family-button:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--aqua-deep);
+  transform: translateY(4px);
+}
+
+:where(.theme-1) .commit-overflow {
+  background: var(--amber);
+  color: var(--ink);
+  box-shadow: var(--press) var(--amber-strong);
+}
+
+:where(.theme-1) .commit-blocked {
+  background: var(--coral-fill);
+  color: #fff;
+  box-shadow: var(--press) var(--coral-dark);
+  font-size: 0.98rem;
+}
+
+:where(.theme-1) .commit-recorded {
+  background: var(--teal-fill);
+  color: #fff;
+  box-shadow: 0 0 0 var(--teal-fill);
+  transform: translateY(4px);
+}
+
+:where(.theme-1) .next-due {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--green-soft);
+}
+
+:where(.theme-1) .next-due > span:first-child {
+  color: var(--teal);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+:where(.theme-1) .next-due strong {
+  font-weight: 800;
+}
+
+:where(.theme-1) .next-due > em {
+  font-weight: 800;
+}
+
+:where(.theme-1) .next-due-overdue {
+  border-color: var(--amber-strong);
+  background: var(--amber);
+}
+
+:where(.theme-1) .next-due-overdue > span:first-child {
+  color: var(--ink);
+}
+
+:where(.theme-1) .toast {
+  border-radius: 20px;
+  background: var(--ink);
+}
+
+:where(.theme-1) .toast-error {
+  background: var(--coral-dark);
+}
+
+:where(.theme-1) .toast button {
+  min-width: 52px;
+  min-height: 2.2rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:where(.theme-1) .confirm-dialog {
+  --edge: var(--coral);
+  border-top: 8px solid var(--edge);
+  border-radius: 28px 28px 0 0;
+  color: var(--ink);
+}
+
+:where(.theme-1) .confirm-dialog-safe {
+  --edge: var(--teal);
+}
+
+:where(.theme-1) .confirm-dialog-safe .confirm-yes {
+  background: var(--teal-fill);
+}
+
+:where(.theme-1) .family-peek {
+  position: absolute;
+  right: 1.2rem;
+  bottom: calc(100% + 8px);
+  height: 4.4rem;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:where(.theme-1) .family-peek span {
+  width: 3.4rem;
+  margin: 0 0 -1.3rem -0.6rem;
+  animation: peek 420ms cubic-bezier(0.3, 1.5, 0.5, 1) 120ms both;
+}
+
+:where(.theme-1) .family-peek .peek-child {
+  width: 2.6rem;
+}
+
+@keyframes peek {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+:where(.theme-1) .confirm-actions button {
+  min-height: 58px;
+  border: 0;
+  border-radius: 18px;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+:where(.theme-1) .confirm-no {
+  color: var(--ink);
+}
+
+:where(.theme-1) .guest-screen,
+:where(.theme-1) .loading-screen,
+:where(.theme-1) .admin-login-screen {
+  color: #fff;
+}
+
+:where(.theme-1) .guest-screen > .pot-scene,
+:where(.theme-1) .loading-screen > .pot-scene,
+:where(.theme-1) .admin-login-screen > .pot-scene {
+  overflow: clip;
+  background: linear-gradient(var(--ink) env(safe-area-inset-top), transparent 0) var(--sky-safe);
+}
+
+:where(.theme-1) .loading-screen > :not(.pot-scene, .confirm-overlay) {
+  width: min(100% - 2.5rem, 360px);
+  margin-inline: auto;
+  text-align: center;
+}
+
+:where(.theme-1) .guest-card .guest-pin-hint {
+  border-radius: 999px;
+  background: var(--page-deep);
+}
+
+:where(.theme-1) .guest-pin-hint strong {
+  font-weight: 800;
+}
+
+:where(.theme-1) .guest-form label {
+  font-weight: 800;
+}
+
+:where(.theme-1) .guest-pin-input {
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:where(.theme-1) .guest-form > button,
+:where(.theme-1) .loading-screen > button {
+  border-radius: 20px;
+  background: var(--aqua);
+  box-shadow: var(--press) var(--ink);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:where(.theme-1) .guest-form > button:disabled,
+:where(.theme-1) .admin-login-card button:disabled {
+  background: #7f97ee;
+}
+
+:where(.theme-1) .guest-error {
+  color: var(--coral-dark);
+  font-weight: 800;
+}
+
+:where(.theme-1) .loading-screen .loading-slow {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-login-card > span,
+:where(.theme-1) .admin-live-header > div > span {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-login-card label {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-login-card input {
+  background: #fff;
+  color: var(--ink);
+}
+
+:where(.theme-1) .admin-login-card form p,
+:where(.theme-1) .admin-live-error {
+  color: var(--coral-dark);
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-login-card button {
+  border-radius: 16px;
+  background: var(--aqua);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-live-header {
+  background: linear-gradient(var(--ink) env(safe-area-inset-top), transparent 0) var(--sky-safe);
+}
+
+:where(.theme-1) .admin-live-header > :not(.pot-scene) {
+  position: relative;
+  z-index: 1;
+}
+
+:where(.theme-1) .admin-live-header > .pot-scene {
+  grid-column: 1 / -1;
+  height: clamp(9rem, 24vh, 13rem);
+}
+
+:where(.theme-1) .admin-live-header button,
+:where(.theme-1) .admin-live-summary button {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-live-header button {
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+:where(.theme-1) .admin-live-summary {
+  border-radius: 20px;
+}
+
+:where(.theme-1) .admin-live-summary span {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-live-summary button {
+  border: 1px solid var(--teal);
+  color: var(--teal);
+}
+
+:where(.theme-1) .admin-section-heading h2 {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-section-heading span {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-device-card {
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: var(--press) var(--ink);
+}
+
+:where(.theme-1) .admin-device-label {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-device-heading strong {
+  color: var(--teal);
+}
+
+:where(.theme-1) .admin-device-heading > span {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-device-stats span {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-family-row {
+  border-radius: 12px;
+  background: #fff;
+}
+
+:where(.theme-1) .admin-family-main span,
+:where(.theme-1) .admin-family-timing span {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-family-timing strong {
+  color: var(--teal);
+}
+
+:where(.theme-1) .admin-family-row-due {
+  border: 2px solid var(--amber-strong);
+  background: var(--amber-soft);
+}
+
+:where(.theme-1) .admin-family-row > p {
+  color: var(--ink);
+}
+
+:where(.theme-1) .admin-empty-device {
+  font-weight: 800;
+}
+
+:where(.theme-1) .admin-zero-state {
+  border-radius: 20px;
+  background: var(--page-deep);
+  color: #fff;
+}
+
+@media (max-height: 480px) {
+:where(.theme-1) .app-shell {
+  --head: 4rem;
+}
+
+:where(.theme-1) .status-header .pot-scene {
+  display: none;
+}
+
+}
+
+@media (min-width: 680px) {
+:where(.theme-1) .confirm-dialog {
+  border-radius: 28px;
+}
+
+}
+/* Aura edges, glows and shadows that the pot does not have. */
+:where(.theme-1) .status-header,
+:where(.theme-1) .admin-live-header,
+:where(.theme-1) .timer-due strong,
+:where(.theme-1) .confirm-dialog,
+:where(.theme-1) .admin-login-card button:disabled {
+  box-shadow: none;
+}
+
+:where(.theme-1) .capacity-number strong,
+:where(.theme-1) .capacity-detail {
+  text-shadow: none;
+}
+
+:where(.theme-1) .spaces-card,
+:where(.theme-1) .recent-out-section details,
+:where(.theme-1) .toast,
+:where(.theme-1) .entry-dock,
+:where(.theme-1) .guest-card .guest-pin-hint,
+:where(.theme-1) .admin-live-summary,
+:where(.theme-1) .admin-zero-state {
+  border: 0 solid;
+}
+
+:where(.theme-1) .guest-form > button:disabled,
+:where(.theme-1) .admin-login-card button:disabled {
+  color: var(--ink);
+}
+
+:where(.theme-1) .guest-form > button:disabled {
+  box-shadow: var(--press) var(--ink);
+}
+
+:where(.theme-1) .admin-live-header > .pot-scene {
+  z-index: auto;
+}
