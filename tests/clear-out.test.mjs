@@ -39,5 +39,5 @@ test("the Darren theme deals a card before the glass breaks, and the login page 
   assert.match(shatter, /return lands \+ CRACKED/);
   assert.match(theme, /"2": "Darren"/);
   const login = app.slice(app.indexOf('<main className="guest-screen">'));
-  assert.match(login.slice(0, login.indexOf("</main>")), /Made By Darren \(friendly magician\)/);
+  assert.match(login.slice(0, login.indexOf("</main>")), /made by darren :D \(your friendly magician\)/);
 });

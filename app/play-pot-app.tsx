@@ -1336,7 +1336,7 @@ export default function PlayPotApp() {
           </small>
         </section>
         <ThemeSwitch />
-        <p className="made-by">Made By Darren (friendly magician)</p>
+        <p className="made-by">made by darren :D (your friendly magician)</p>
       </main>
     );
   }
