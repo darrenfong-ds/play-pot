@@ -22,7 +22,7 @@ A mobile web app I built to replace manual session tracking at the Play Pot area
   <sub>Reset in the Quiet theme. Each theme clears the list in its own way, and the reset is saved before the animation starts, so staff never wait for it.</sub>
 </p>
 
-<sub>Screenshots use made-up demo families. Each phone can switch between four themes: Jolly, Quiet, Breezy and Bubbly (an aquarium). The pause button turns the animations off.</sub>
+<sub>Screenshots use made-up demo families. Each phone can switch between four themes: Jolly, Breezy, Bubbly (an aquarium) and Quiet. The pause button turns the animations off.</sub>
 
 ## The problem
 

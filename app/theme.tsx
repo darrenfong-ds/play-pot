@@ -9,7 +9,8 @@ import { asTheme, THEME_CLASSES, THEME_KEY, type Theme } from "./theme-key";
 // Theme 1 is the big blue pot, Theme 2 the aura, Theme 3 the Peranakan flowers,
 // Theme 4 the aquarium. The choice belongs to this phone. Classes on <html> carry it, set before the
 // first paint in layout.tsx.
-const THEMES = Object.keys(THEME_CLASSES) as Theme[];
+// The order of the buttons. The numbers are saved on phones, so they never change.
+const THEMES: Theme[] = ["1", "3", "4", "2"];
 const NAMES: Record<Theme, string> = { "1": "Jolly", "2": "Quiet", "3": "Breezy", "4": "Bubbly" };
 // Theme 2 has a scene of its own; the others share the pot and change who is in it.
 const CASTS: Record<Theme, Cast> = { "1": "people", "2": "people", "3": "flowers", "4": "sea" };
