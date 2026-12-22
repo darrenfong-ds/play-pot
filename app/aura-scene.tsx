@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { AuraField, type AuraMood } from "./aura-field";
 import { useAwakening } from "./awakening";
+import { useStill } from "./motion";
 
 // The scene is decoration that also counts: one silhouette per person, one bar
 // segment per place. The numbers beside it say the same to screen readers.
@@ -141,9 +142,11 @@ export function AuraScene({
     ]);
   const count = people.length;
   // Overdue families already burn gold on their own, so they only join the full pot.
+  const still = useStill();
   const awakening = useAwakening(
     people.filter(({ family }) => !family.overdue && !family.leaving).map(({ key }) => key),
     pax !== undefined && pax >= normal,
+    !still,
   );
   const all = awakening?.who === "all";
   const middle = all ? (count - 1) / 2 : people.findIndex(({ key }) => key === awakening?.who);
@@ -156,6 +159,7 @@ export function AuraScene({
         mood={mood}
         fill={(pax ?? Math.max(count, 8)) / PLACES}
         resting={count === 0}
+        still={still}
         surge={active && {
           turn: active.turn,
           length: active.length,

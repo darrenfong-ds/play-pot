@@ -19,7 +19,11 @@ export type Awakening = {
   length: number;
 };
 
-export function useAwakening(people: string[], filled: boolean): Awakening | null {
+export function useAwakening(
+  people: string[],
+  filled: boolean,
+  enabled: boolean,
+): Awakening | null {
   const [awakening, setAwakening] = useState<Awakening | null>(null);
   const waiting = useRef(people);
   const wasFilled = useRef(filled);
@@ -30,7 +34,7 @@ export function useAwakening(people: string[], filled: boolean): Awakening | nul
   });
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!enabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let timer = 0;
     let turn = 0;
     let last = "";
@@ -76,8 +80,9 @@ export function useAwakening(people: string[], filled: boolean): Awakening | nul
     return () => {
       window.clearTimeout(timer);
       awakenAll.current = () => undefined;
+      setAwakening(null);
     };
-  }, []);
+  }, [enabled]);
 
   // Only the moment of filling counts, not opening the app on a full pot.
   useEffect(() => {

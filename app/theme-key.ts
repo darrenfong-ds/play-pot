@@ -16,3 +16,8 @@ export function asTheme(value: string | null): Theme {
 
 /** Runs before the first paint, so no theme flashes another one's colours. */
 export const THEME_BOOT = `{let t;try{t=localStorage.getItem("${THEME_KEY}")}catch{}document.documentElement.className=t==="2"?"":t==="3"?"${THEME_CLASSES["3"]}":"${THEME_CLASSES["1"]}"}`;
+
+export const MOTION_KEY = "play-pot.motion";
+
+/** Also before the first paint, so nothing moves on a phone that chose stillness. */
+export const MOTION_BOOT = `try{if(localStorage.getItem("${MOTION_KEY}")==="off")document.documentElement.dataset.motion="off"}catch{}`;

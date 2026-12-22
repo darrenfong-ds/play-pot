@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { useDancers } from "./dance";
 import { Flower, Sprout } from "./flower";
+import { useStill } from "./motion";
 
 // The pot is decoration that also counts: one character per person, one stud
 // per place. The numbers beside it carry the same facts for screen readers.
@@ -227,9 +228,10 @@ export function PotScene({
     ]);
   const count = people.length;
   // Overdue families keep their own worried bounce, so it still stands out.
+  const still = useStill();
   const dancers = useDancers(
     people.filter(({ family }) => !family.overdue && !family.leaving).map(({ key }) => key),
-    !flowers,
+    !flowers && !still,
   );
 
   return (
