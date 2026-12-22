@@ -10,6 +10,7 @@ import {
   DEFAULT_TIME_LIMIT_MINUTES,
   deleteAllRecentLocalFamilies,
   deleteRecentLocalFamily,
+  dueAlertKeys,
   editLocalFamily,
   familyDueAt,
   familyPax,
@@ -69,6 +70,8 @@ type EditCandidate = {
 
 const ENTRY_LOCK_MILLISECONDS = 700;
 const ACTION_NOTICE_MILLISECONDS = 1_000;
+// Two long pulses, unlike the short buzz that confirms a tap.
+const DUE_VIBRATION = [400, 200, 400];
 const VISUAL_PLACEHOLDER = "Clothing or items only, e.g. red stroller";
 
 function familyLabel(family: Family) {
@@ -446,6 +449,7 @@ export default function PlayPotApp() {
   const [slowLoad, setSlowLoad] = useState(false);
   // The list is anchored to the entry dock; stay pinned to the bottom unless staff scrolled up.
   const stickToBottomRef = useRef(true);
+  const dueAlertedRef = useRef<Set<string> | null>(null);
   const guestPinInputRef = useRef<HTMLInputElement | null>(null);
   const entryLockRef = useRef(false);
   const entryUnlockTimerRef = useRef<number | null>(null);
@@ -749,6 +753,26 @@ export default function PlayPotApp() {
     );
     return () => window.clearTimeout(timeout);
   }, [notice]);
+
+  // Vibrates once when a family's time runs out. iPhones do not support this.
+  useEffect(() => {
+    if (authState !== "ready" || !state) return;
+    const dueKeys = dueAlertKeys(state, now, (family) =>
+      isFromEarlierDay(family.enteredAt, now),
+    );
+    // Families already overdue when the page opens do not alert.
+    if (dueAlertedRef.current === null) {
+      dueAlertedRef.current = new Set(dueKeys);
+      return;
+    }
+    // Browsers ignore vibration while hidden, so wait until staff return.
+    if (document.visibilityState !== "visible") return;
+    const alerted = dueAlertedRef.current;
+    const newlyDue = dueKeys.filter((key) => !alerted.has(key));
+    if (!newlyDue.length) return;
+    newlyDue.forEach((key) => alerted.add(key));
+    if ("vibrate" in navigator) navigator.vibrate(DUE_VIBRATION);
+  }, [authState, state, now]);
 
   // On a weak signal the first open can take 10 s; say so instead of looking frozen.
   useEffect(() => {

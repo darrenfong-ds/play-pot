@@ -358,6 +358,17 @@ export function nextDueLocalFamily(
   }, null);
 }
 
+// The due time is part of the key, so an extended family can alert again.
+export function dueAlertKeys(
+  state: PlayPotState,
+  now = Date.now(),
+  isExcluded: (family: Family) => boolean = () => false,
+) {
+  return insideFamilies(state)
+    .filter((family) => !isExcluded(family) && Date.parse(familyDueAt(family)) <= now)
+    .map((family) => `${family.id}@${familyDueAt(family)}`);
+}
+
 function nextRevision(state: PlayPotState) {
   return state.revision + 1;
 }

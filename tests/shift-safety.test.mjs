@@ -30,6 +30,38 @@ test("keeps ENTER off until staff set the adult and child counts", async () => {
   assert.match(client, /disabled=\{busy \|\| entryLocked \|\| !countReady \|\|/);
 });
 
+test("alerts once when a family becomes due, and again only if its time is extended", async () => {
+  const core = await import(new URL("../app/play-pot-local.ts", import.meta.url));
+  const start = Date.parse("2026-08-08T02:00:00.000Z");
+  const minute = 60_000;
+  const state = core.addLocalFamily(
+    core.createInitialState(start, "due-alert-shift"),
+    { adults: 1, children: 1, visual: "" },
+    "due-family",
+    start,
+  );
+  assert.deepEqual(core.dueAlertKeys(state, start + 15 * minute - 1), []);
+  const [firstKey] = core.dueAlertKeys(state, start + 15 * minute);
+  assert.ok(firstKey);
+  assert.deepEqual(core.dueAlertKeys(state, start + 40 * minute), [firstKey]);
+  assert.deepEqual(core.dueAlertKeys(state, start + 40 * minute, () => true), []);
+
+  const extended = core.editLocalFamily(
+    state,
+    "due-family",
+    { adults: 1, children: 1, visual: "", timeLimitMinutes: 20 },
+    start + 16 * minute,
+  );
+  assert.deepEqual(core.dueAlertKeys(extended, start + 19 * minute), []);
+  assert.notEqual(core.dueAlertKeys(extended, start + 20 * minute)[0], firstKey);
+
+  const out = core.markLocalFamilyOut(state, "due-family", start + 16 * minute);
+  assert.deepEqual(core.dueAlertKeys(out, start + 16 * minute), []);
+
+  const client = await readSource("app/play-pot-app.tsx");
+  assert.match(client, /navigator\.vibrate\(DUE_VIBRATION\)/);
+});
+
 test("keeps earlier-day families out of NEXT DUE and shows long overdue times in hours", async () => {
   const core = await import(new URL("../app/play-pot-local.ts", import.meta.url));
   const time = await import(new URL("../app/time-format.ts", import.meta.url));

@@ -16,6 +16,7 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 - Adult and child counts start at 0 for every family. `Enter` stays off until staff set at least 1 adult and 1 child, so an uncounted family cannot be recorded. The visual identifier is optional.
 - Visual identifiers should be short, neutral clothing or object descriptions. Do not record names, ethnicity, nationality, ticket numbers, photos, or dates of birth.
 - A compact `Next due` strip always points to the family whose timer reaches its limit first. It is an indicator only and never performs an automatic OUT.
+- On Android phones, two long vibrations mean a family's time has just run out. This needs Play Pot open on screen; if the phone was locked or in another app, it vibrates when staff return. iPhones do not support this, so staff must watch the timers.
 - Families are listed by due time: the family due next is at the bottom, directly above the `Enter` button, and newer families are higher up. Space above the list lets staff pull any family down into thumb reach, and each timer fills up as its time is used.
 
 ## Device memory and read-only live view
