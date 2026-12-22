@@ -16,6 +16,11 @@ A mobile web app I built to replace manual session tracking at the Play Pot area
   &nbsp;
   <img src="docs/screenshots/03-owner-dashboard.png" width="500" alt="Owner's view-only live dashboard showing each staff phone's families, headcount and timers" />
 </p>
+<p>
+  <img src="docs/screenshots/04-reset-quiet.webp" width="240" alt="Animation of Reset in the Quiet theme: after the confirmation, the whole screen cracks like a mirror and falls away in glass shards, leaving an empty list" />
+  <br />
+  <sub>Reset in the Quiet theme. Each theme clears the list in its own way, and the reset is saved before the animation starts, so staff never wait for it.</sub>
+</p>
 
 <sub>Screenshots use made-up demo families. Each phone can switch between four themes: Jolly, Quiet, Breezy and Bubbly (an aquarium). The pause button turns the animations off.</sub>
 
