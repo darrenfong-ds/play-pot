@@ -14,7 +14,7 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 - In Jolly and Darren the people at the top stand still until someone taps one of them. In Bubbly the sea creatures drift slowly, and a tapped one does a trick. It is only for fun and changes nothing.
 - The little figures on each row are that family: a tall one for each adult and a short one for each child.
 - The pause button beside the theme names turns the animations off in every theme, and the play button turns them on again. Each phone remembers this too. Timers, counts and colours work the same either way.
-- Each family starts with a 15-minute limit. Tapping a family's details opens `Edit`, where staff can adjust the limit one minute at a time. A count increase above 15 pax still needs confirmation.
+- Each family starts with a 15-minute limit. Tapping a family's details opens one `Edit` panel: adults and children, then the time limit (one minute at a time), then the description, then `Save changes`. A count increase above 15 pax still needs confirmation.
 - Family numbers are allocated only on successful entry. They continue while an active or recent recovery record exists, then restart at #1 when the tracker is completely empty.
 - The entry button locks for 700 milliseconds after the first tap and shows `Added ✓` after a verified phone save. This prevents a rapid double tap without slowing the next family.
 - Adult and child counts start at 1 adult and 1 child for every family. Check both counts before tapping `Enter`, because it works straight away. The visual identifier is optional.
@@ -22,6 +22,7 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 - A compact `Next due` strip always points to the family whose timer reaches its limit first. It is an indicator only and never performs an automatic OUT.
 - On Android phones, two long vibrations mean a family's time has just run out. This needs Play Pot open on screen; if the phone was locked or in another app, it vibrates when staff return. iPhones cannot vibrate, so the edge of the screen also flashes amber on every phone.
 - Families are listed by due time: the family due next is at the bottom, directly above the `Enter` button, and newer families are higher up. The cards share the rest of the screen: they are roomy with a few families and get slimmer as more come in, so on most phones everyone up to 15 people is visible without scrolling. The slimmest cards leave out the IN time and the pencil; tapping the family still opens `Edit`, which shows the full description. Each timer fills up as its time is used.
+- To move a family, hold its row for about half a second until it lifts, then drag it. The order is remembered on that phone only and never changes a timer or a count. New families still arrive at the top. After rows are moved, the bottom one may not be the next due; the `Next due` bar above the `Enter` button always shows the right one.
 
 ## Device memory and read-only live view
 

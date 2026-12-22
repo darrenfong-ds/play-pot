@@ -3,6 +3,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { playClearOut } from "./clear-out";
 import { ConfirmDialog } from "./confirm-dialog";
+import { EditSheet } from "./edit-sheet";
+import { arrangeFamilies, readOrder, saveOrder } from "./family-order";
+import { ReorderList } from "./reorder-list";
 import { confirmationArmed } from "./confirmation-guard";
 import { FamilyArt, FamilyGroup, Scene, ThemeSwitch, type SceneFamily } from "./theme";
 import {
@@ -127,44 +130,7 @@ function timerState(family: Family, now: number) {
   return { label: formatMinutesOver(minutesOver), overdue: true };
 }
 
-function Stepper({
-  label,
-  value,
-  onChange,
-  min = 1,
-  max = FLEX_CAPACITY,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-  min?: number;
-  max?: number;
-}) {
-  return (
-    <div className="stepper" role="group" aria-label={`${label}: ${value}`}>
-      <span className="stepper-label">{label}</span>
-      <button
-        type="button"
-        aria-label={`Remove one ${label.toLowerCase()}`}
-        disabled={value <= min}
-        onClick={() => onChange(Math.max(min, value - 1))}
-      >
-        -
-      </button>
-      <strong>{value}</strong>
-      <button
-        type="button"
-        aria-label={`Add one ${label.toLowerCase()}`}
-        disabled={value >= max}
-        onClick={() => onChange(Math.min(max, value + 1))}
-      >
-        +
-      </button>
-    </div>
-  );
-}
-
-// Two of these sit side by side in the entry dock, so the unit sits under the number.
+// Two of these sit side by side, so the unit sits under the number.
 function CountStepper({
   label,
   units,
@@ -223,6 +189,7 @@ function FamilyEditor({
   ) => void;
   disabled: boolean;
 }) {
+  const detailsRef = useRef<HTMLDetailsElement | null>(null);
   const [open, setOpen] = useState(false);
   const [adults, setAdults] = useState(family.adults);
   const [children, setChildren] = useState(family.children);
@@ -240,114 +207,111 @@ function FamilyEditor({
     setVisual(family.visual);
     setTimeLimitMinutes(family.timeLimitMinutes);
     setOpen(false);
+    detailsRef.current?.querySelector("summary")?.focus({ preventScroll: true });
   }
 
   return (
     <details
+      ref={detailsRef}
       className="family-editor"
       open={open}
-      onToggle={(event) => {
-        const editor = event.currentTarget;
-        setOpen(editor.open);
-        // Its scroll margins keep the opened editor clear of the header and the entry dock.
-        if (editor.open) editor.scrollIntoView({ block: "nearest" });
-      }}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      {/* The whole details area opens the editor; the chip says so. */}
+      {/* The whole details area opens the editor; the pencil says so. */}
       <summary aria-label={`Edit ${familyLabel(family)}`}>
         {summary}
-        <span className={open ? "edit-cue edit-cue-open" : "edit-cue"}>
-          {open ? (
-            "Close"
-          ) : (
-            // A pencil keeps the description line wide; the summary label says "Edit".
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path
-                d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinejoin="round"
-              />
-            </svg>
-          )}
+        <span className="edit-cue">
+          {/* A pencil keeps the description line wide; the summary label says "Edit". */}
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+          </svg>
         </span>
       </summary>
-      <div className="editor-body">
-        <div className="editor-steppers">
-          <Stepper
-            label="Adults"
-            value={adults}
-            max={FLEX_CAPACITY - children}
-            onChange={setAdults}
-          />
-          <Stepper
-            label="Children"
-            value={children}
-            max={FLEX_CAPACITY - adults}
-            onChange={setChildren}
-          />
-        </div>
-        <label className="field-label" htmlFor={`visual-${family.id}`}>
-          Wearing or carrying <span>clothing/items only</span>
-        </label>
-        <input
-          id={`visual-${family.id}`}
-          className="text-input"
-          value={visual}
-          maxLength={60}
-          onChange={(event) => setVisual(event.target.value)}
-          placeholder={VISUAL_PLACEHOLDER}
-        />
-        <div
-          className="time-limit-editor"
-          aria-label={`Time limit: ${timeLimitMinutes} minutes`}
+      {open ? (
+        <EditSheet
+          title={`Edit ${familyLabel(family)}`}
+          canLeave={!changed}
+          onClose={resetAndClose}
         >
-          <span>Time limit</span>
-          <button
-            type="button"
-            aria-label="Decrease time limit by 1 minute"
-            disabled={timeLimitMinutes <= 1}
-            onClick={() => setTimeLimitMinutes((minutes) => Math.max(1, minutes - 1))}
+          <div className="editor-steppers">
+            <CountStepper
+              label="Adults"
+              units={["adult", "adults"]}
+              value={adults}
+              max={FLEX_CAPACITY - children}
+              onChange={setAdults}
+            />
+            <CountStepper
+              label="Children"
+              units={["child", "children"]}
+              value={children}
+              max={FLEX_CAPACITY - adults}
+              onChange={setChildren}
+            />
+          </div>
+          <div
+            className="time-limit-editor"
+            role="group"
+            aria-label={`Time limit: ${timeLimitMinutes} minutes`}
           >
-            -
-          </button>
-          <strong>{timeLimitMinutes} min</strong>
-          <button
-            type="button"
-            aria-label="Extend time limit by 1 minute"
-            disabled={timeLimitMinutes >= MAX_TIME_LIMIT_MINUTES}
-            onClick={() =>
-              setTimeLimitMinutes((minutes) =>
-                Math.min(MAX_TIME_LIMIT_MINUTES, minutes + 1),
-              )
-            }
-          >
-            +
-          </button>
-        </div>
-        <div className="editor-actions">
-          <button className="cancel-correction" type="button" onClick={resetAndClose}>
-            Cancel
-          </button>
-          <button
-            className="save-correction"
-            type="button"
-            disabled={disabled || !changed}
-            onClick={(event) =>
-              onSave(
-                adults,
-                children,
-                visual,
-                timeLimitMinutes,
-                event.currentTarget,
-              )
-            }
-          >
-            Save changes
-          </button>
-        </div>
-      </div>
+            <span>Time limit</span>
+            <button
+              type="button"
+              aria-label="Decrease time limit by 1 minute"
+              disabled={timeLimitMinutes <= 1}
+              onClick={() => setTimeLimitMinutes((minutes) => Math.max(1, minutes - 1))}
+            >
+              −
+            </button>
+            <strong>{timeLimitMinutes} min</strong>
+            <button
+              type="button"
+              aria-label="Extend time limit by 1 minute"
+              disabled={timeLimitMinutes >= MAX_TIME_LIMIT_MINUTES}
+              onClick={() =>
+                setTimeLimitMinutes((minutes) =>
+                  Math.min(MAX_TIME_LIMIT_MINUTES, minutes + 1),
+                )
+              }
+            >
+              +
+            </button>
+          </div>
+          <label className="field-label" htmlFor={`visual-${family.id}`}>
+            Description <span>clothing/items only</span>
+          </label>
+          <input
+            id={`visual-${family.id}`}
+            className="text-input"
+            value={visual}
+            maxLength={60}
+            onChange={(event) => setVisual(event.target.value)}
+            placeholder={VISUAL_PLACEHOLDER}
+            autoComplete="off"
+          />
+          <div className="editor-actions">
+            <button className="cancel-correction" type="button" onClick={resetAndClose}>
+              Cancel
+            </button>
+            <button
+              className="save-correction"
+              type="button"
+              disabled={disabled || !changed}
+              onClick={(event) =>
+                onSave(adults, children, visual, timeLimitMinutes, event.currentTarget)
+              }
+            >
+              Save changes
+            </button>
+          </div>
+        </EditSheet>
+      ) : null}
     </details>
   );
 }
@@ -488,6 +452,9 @@ export default function PlayPotApp() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [editCandidate, setEditCandidate] = useState<EditCandidate | null>(null);
   const [entryLocked, setEntryLocked] = useState(false);
+  const [order, setOrder] = useState<string[]>(() =>
+    typeof window === "undefined" ? [] : readOrder(),
+  );
   const [entryRecorded, setEntryRecorded] = useState(false);
   const [slowLoad, setSlowLoad] = useState(false);
   // The list is anchored to the entry dock; stay pinned to the bottom unless staff scrolled up.
@@ -1488,6 +1455,15 @@ export default function PlayPotApp() {
       Date.parse(familyDueAt(right)) - Date.parse(familyDueAt(left)) ||
       right.familyNumber - left.familyNumber,
   );
+  const listedFamilies = arrangeFamilies(familiesByDue, order);
+  const listedIds = listedFamilies.map((family) => family.id);
+
+  function handleReorder(ids: string[]) {
+    // Dragged back to the usual order, so the usual order takes over again.
+    const usual = familiesByDue.every((family, index) => family.id === ids[index]);
+    setOrder(usual ? [] : ids);
+    saveOrder(usual ? [] : ids);
+  }
 
   return (
     // The list, its cards and the scene share the screen by this number, in globals.css.
@@ -1657,9 +1633,9 @@ export default function PlayPotApp() {
             <span className="section-count">{familyCount}</span>
           </div>
 
-          <div className="family-list">
-            {familiesByDue.length ? (
-              familiesByDue.map((family) => (
+          <ReorderList ids={listedIds} onReorder={handleReorder}>
+            {listedFamilies.length ? (
+              listedFamilies.map((family) => (
                 <ActiveFamilyCard
                   key={family.id}
                   family={family}
@@ -1695,7 +1671,7 @@ export default function PlayPotApp() {
                 <span>Ready for the next family.</span>
               </div>
             )}
-          </div>
+          </ReorderList>
         </section>
       </div>
 

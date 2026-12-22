@@ -102,7 +102,7 @@ test("keeps phone control local and exposes only a read-only live mirror", async
     client,
     /<summary aria-label=\{`Edit \$\{familyLabel\(family\)\}`\}>/,
   );
-  assert.match(client, /open \? \(\s*"Close"/);
+  assert.match(client, /onClick=\{resetAndClose\}>\s*Cancel\s*</);
   assert.match(client, /return `#\$\{family\.familyNumber\}`/);
   assert.match(
     client,

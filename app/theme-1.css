@@ -878,23 +878,8 @@
   color: var(--ink);
 }
 
-:where(.theme-1) .edit-cue-open {
-  border-radius: 999px;
-  font-weight: 800;
-}
-
-:where(.theme-1) .stepper-label {
-  font-weight: 800;
-}
-
 :where(.theme-1) .time-limit-editor > span {
   font-size: 0.95rem;
-  font-weight: 800;
-}
-
-:where(.theme-1) .stepper button {
-  border-radius: 50%;
-  color: var(--ink);
   font-weight: 800;
 }
 
@@ -907,10 +892,6 @@
   font-size: 1.5rem;
   font-weight: 800;
   line-height: 1;
-}
-
-:where(.theme-1) .stepper strong {
-  font-weight: 800;
 }
 
 :where(.theme-1) .time-limit-editor strong {
