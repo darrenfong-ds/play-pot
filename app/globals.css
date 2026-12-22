@@ -2243,6 +2243,13 @@ input::placeholder {
   line-height: 1.4;
 }
 
+.made-by {
+  margin: 0 1rem calc(0.4rem + env(safe-area-inset-bottom));
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .loading-screen {
   grid-auto-rows: min-content;
 }

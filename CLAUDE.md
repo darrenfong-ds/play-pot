@@ -25,7 +25,7 @@ Staff capacity and family-timer tracker for the Play Pot area at Children's Muse
 - `app/play-pot-app.tsx`: the client UI. It handles PIN unlock, persists to `localStorage` with a backup copy, and runs confirmation dialogs, the entry lock, and the best-effort live sync to `/api/live`.
 - `app/live-view-core.ts`, `app/api/live`, `app/api/admin/live`, `app/admin/`: the anonymous read-only mirror in D1 and the owner's view-only dashboard.
 - `app/guest-auth.ts`, `app/guest-session-core.ts`, `app/api/guest`: the staff PIN session. `app/admin-auth.ts`, `app/api/admin/session`: the owner's sign-in.
-- Themes: 1, 2, 3, 4 in code are Jolly, Quiet, Breezy, Bubbly on screen. 2 is `globals.css` alone, 1 adds `theme-1.css`, 3 and 4 add `theme-3.css` and `theme-4.css` on top of 1. Check every theme a CSS edit reaches.
+- Themes: 1, 2, 3, 4 in code are Jolly, Darren, Breezy, Bubbly on screen. 2 is `globals.css` alone, 1 adds `theme-1.css`, 3 and 4 add `theme-3.css` and `theme-4.css` on top of 1. Check every theme a CSS edit reaches.
 - `worker/index.ts`: the Worker entry. `drizzle/`: the D1 migration SQL.
 - `tests/`: `pnpm test` runs `vinext build` and then `node --test tests/*.test.mjs`. Some tests check source text with regexes, so renaming UI strings or constants can break them.
 

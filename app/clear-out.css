@@ -70,7 +70,7 @@ body:has(> .clear-out) .empty-state {
   --piece: #45dfca;
 }
 
-/* ---------- Quiet ---------- */
+/* ---------- Darren ---------- */
 
 .clear-shard {
   overflow: hidden;
@@ -97,6 +97,48 @@ body:has(> .clear-out) .empty-state {
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at var(--x) var(--y), #fff, rgba(177, 140, 255, 0.55) 30%, transparent 70%);
+}
+
+/* The ace, thrown from the scene to the glass. Drawn at full size, so it lands sharp. */
+.clear-card {
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 0.4rem 1rem rgba(0, 0, 0, 0.55));
+  will-change: transform;
+}
+
+.clear-card .ace-paper {
+  fill: #fbf9ff;
+  stroke: #b18cff;
+  stroke-width: 1;
+}
+
+.clear-card .ace-ink {
+  fill: #120a26;
+}
+
+.clear-card text {
+  font: 800 15px system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.throw-arm path {
+  fill: none;
+}
+
+.throw-arm .arm-rim {
+  stroke: var(--rim);
+  stroke-width: 15;
+}
+
+.throw-arm .arm-body {
+  stroke: #07040f;
+  stroke-width: 11.5;
+}
+
+.throw-arm .arm-hand {
+  stroke: var(--rim);
+  stroke-width: 6;
 }
 
 /* Mirror flower, water moon: seen, but never touched. */

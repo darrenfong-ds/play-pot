@@ -113,7 +113,113 @@ function tumble(layer: HTMLElement, cards: Copy[]) {
   return 1_650 + cards.length * 85;
 }
 
-/* ---------- Quiet: the illusion shatters ---------- */
+/* ---------- Darren: a card trick, then the illusion shatters ---------- */
+
+const SPADE =
+  "M12 2C9 7 3 10 3 15a4.5 4.5 0 0 0 8 2.8L9.5 22h5L13 17.8A4.5 4.5 0 0 0 21 15C21 10 15 7 12 2Z";
+const CORNER = `<text x="10" y="17">A</text><path d="${SPADE}" transform="translate(4.6 18) scale(.45)"/>`;
+const ACE = `<rect class="ace-paper" x=".5" y=".5" width="69" height="97" rx="6"/><g class="ace-ink">${CORNER}<g transform="rotate(180 35 49)">${CORNER}</g><path d="${SPADE}" transform="translate(14.6 28.6) scale(1.7)"/></g>`;
+const WINDUP = 430;
+const FLIGHT = 470;
+
+/**
+ * Someone in the scene throws the ace of spades out at whoever holds the phone.
+ * It lands on `blow` after WINDUP + FLIGHT, sticks, then falls once `stuck` is over.
+ */
+function throwCard(layer: HTMLElement, scene: HTMLElement, blow: Point, stuck: number) {
+  const adults = [...scene.querySelectorAll<HTMLElement>(".person-adult .shade")];
+  const figure = adults
+    .map((shade) => ({ shade, at: placeOf(shade) }))
+    .sort((a, b) =>
+      Math.abs(a.at.left + a.at.width / 2 - blow[0]) - Math.abs(b.at.left + b.at.width / 2 - blow[0]),
+    )[0];
+  let hand: Point = [blow[0], 90];
+  if (figure) {
+    const { shade, at } = figure;
+    hand = [at.left + at.width * 0.99, at.top + at.height * 0.42];
+    // In front of the people beside them.
+    const person = shade.closest<HTMLElement>(".person");
+    if (person) person.style.zIndex = "4";
+    const arm = document.createElementNS(SVG, "g");
+    arm.setAttribute("class", "throw-arm");
+    arm.innerHTML = '<path class="arm-rim" d="M62 80L79 52"/><path class="arm-body" d="M62 80L79 52"/><path class="arm-hand" d="M80 46L82 43"/>';
+    arm.style.transformOrigin = "62px 80px";
+    const eyes = document.createElementNS(SVG, "g");
+    eyes.innerHTML = '<path class="eyes-halo" d="M33 25L38.5 27.4M47 25L41.5 27.4"/><path class="eyes-core" d="M33 25L38.5 27.4M47 25L41.5 27.4"/>';
+    shade.append(arm, eyes);
+    const whole = WINDUP + 190;
+    arm.animate(
+      [
+        { transform: "rotate(70deg)", opacity: 0 },
+        { transform: "rotate(0deg)", opacity: 1, offset: 0.36, easing: "ease-out" },
+        { transform: "rotate(-34deg)", offset: 0.58, easing: "cubic-bezier(0.7, 0, 1, 1)" },
+        { transform: "rotate(0deg)", offset: WINDUP / whole, easing: "ease-out" },
+        { transform: "rotate(48deg)" },
+      ],
+      { duration: whole, fill: "both" },
+    );
+    eyes.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 90, fill: "both" });
+    shade.style.transformOrigin = "50% 100%";
+    shade.animate(
+      [
+        { transform: "none" },
+        { transform: "rotate(-6deg) scale(1.03)", offset: 0.55, easing: "ease-in" },
+        { transform: "rotate(5deg) scale(1.12)", offset: 0.76, easing: "ease-out" },
+        { transform: "none" },
+      ],
+      { duration: whole, fill: "both" },
+    );
+  }
+
+  const width = Math.min(170, window.innerWidth * 0.4);
+  const height = width * 1.4;
+  const small = 13 / width;
+  // Equal steps of depth, so it grows the way a thing flying at your face does.
+  const path = Array.from({ length: 17 }, (_, index) => {
+    const near = index / 16;
+    const scale = 1 / (1 / small + (1 - 1 / small) * near);
+    const far = 1 - (scale - small) / (1 - small);
+    return {
+      transform: `translate(${(hand[0] - blow[0]) * far}px, ${(hand[1] - blow[1]) * far}px) scale(${scale}) perspective(600px) rotateX(${58 * (1 - near)}deg) rotate(${-12 - 1080 * (1 - near)}deg)`,
+    };
+  });
+  const lands = WINDUP + FLIGHT;
+  const deal = () => {
+    const card = document.createElementNS(SVG, "svg");
+    card.setAttribute("class", "clear-card");
+    card.setAttribute("viewBox", "0 0 70 98");
+    card.innerHTML = ACE;
+    place(card, { left: blow[0] - width / 2, top: blow[1] - height / 2, width, height });
+    layer.append(card);
+    return card;
+  };
+  // Afterimages first, so the card itself is drawn over them.
+  for (const [late, seen] of [[58, 0.16], [30, 0.32]]) {
+    const ghost = deal();
+    ghost.style.opacity = "0";
+    ghost.animate(path, { duration: FLIGHT, delay: WINDUP + late, fill: "both" });
+    ghost.animate([{ opacity: seen }, { opacity: seen }], { duration: FLIGHT - late, delay: WINDUP + late });
+  }
+  const card = deal();
+  card.animate(path, { duration: FLIGHT, delay: WINDUP, fill: "both" });
+  card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 90, delay: 210, fill: "both" });
+  card.animate(
+    [
+      { transform: "scale(1.1) rotate(-12deg)" },
+      { transform: "scale(0.97) rotate(-12deg)", offset: 0.5 },
+      { transform: "rotate(-12deg)" },
+    ],
+    { duration: 150, delay: lands, fill: "forwards", easing: "ease-out" },
+  );
+  card.animate(
+    [
+      { transform: "rotate(-12deg)", opacity: 1, easing: "cubic-bezier(0.4, 0, 0.9, 0.6)" },
+      { opacity: 1, offset: 0.7 },
+      { transform: `translateY(${window.innerHeight * 0.7}px) perspective(600px) rotateX(150deg) rotate(24deg)`, opacity: 0 },
+    ],
+    { duration: 950, delay: lands + stuck, fill: "forwards" },
+  );
+}
 
 /** Splinters around one blow, wider the further out, that together cover the glass. */
 function splinters(width: number, height: number, blow: Point): Point[][] {
@@ -171,6 +277,8 @@ function shatter(layer: HTMLElement, cards: Copy[]) {
     }),
   ];
 
+  const lands = WINDUP + FLIGHT;
+
   // What was real all along: a moon on dark water.
   const moon = add(layer, "clear-moon");
   moon.style.left = `${blow[0]}px`;
@@ -181,7 +289,7 @@ function shatter(layer: HTMLElement, cards: Copy[]) {
       { opacity: 1, transform: "scale(1)", offset: 0.35 },
       { opacity: 0, transform: "scale(1.25)" },
     ],
-    { duration: 1500, delay: CRACKED, fill: "both" },
+    { duration: 1500, delay: lands + CRACKED, fill: "both" },
   );
 
   splinters(width, height, blow).forEach((whole, index) => {
@@ -218,7 +326,7 @@ function shatter(layer: HTMLElement, cards: Copy[]) {
 
     const ring = index % 3;
     glint.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 70, delay: ring * 130, fill: "both",
+      duration: 70, delay: lands + ring * 130, fill: "both",
     });
     const middle: Point = [left + at.width / 2 - blow[0], top + at.height / 2 - blow[1]];
     const away = Math.max(1, Math.hypot(...middle));
@@ -244,18 +352,37 @@ function shatter(layer: HTMLElement, cards: Copy[]) {
           opacity: 0,
         },
       ],
-      { duration: wait + flight, fill: "both" },
+      { duration: wait + flight, delay: lands, fill: "both" },
     );
   });
+
+  // Unbroken glass, until the card hits it.
+  const glass = document.createElement("div");
+  glass.className = `clear-shard ${section?.className ?? ""}`;
+  place(glass, { left: 0, top: 0, width, height });
+  glass.append(...parts.map((part) => copyOf(part)));
+  layer.append(glass);
+  throwCard(layer, glass, blow, CRACKED);
+  glass.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: lands, fill: "forwards" });
+  layer.animate(
+    [
+      { transform: "none" },
+      { transform: "translate(-4px, 3px)" },
+      { transform: "translate(3px, -3px)" },
+      { transform: "translate(-1px, 1px)" },
+      { transform: "none" },
+    ],
+    { duration: 170, delay: lands },
+  );
 
   const flash = add(layer, "clear-flash");
   flash.style.setProperty("--x", `${blow[0]}px`);
   flash.style.setProperty("--y", `${blow[1]}px`);
   flash.animate(
     [{ opacity: 0 }, { opacity: 0.85, offset: 0.25 }, { opacity: 0 }],
-    { duration: 380, delay: CRACKED - 60, fill: "both" },
+    { duration: 380, delay: lands + CRACKED - 60, fill: "both" },
   );
-  return CRACKED + 1_550;
+  return lands + CRACKED + 1_550;
 }
 
 /* ---------- Breezy: the cards leave as petals ---------- */

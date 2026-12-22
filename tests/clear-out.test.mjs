@@ -28,3 +28,16 @@ test("the Reset animation never blocks a tap and stays off when animations are o
     assert.match(play, new RegExp(`\\b${name}\\b`));
   }
 });
+
+test("the Darren theme deals a card before the glass breaks, and the login page is signed", async () => {
+  const [code, app, theme] = await Promise.all(
+    ["app/clear-out.tsx", "app/play-pot-app.tsx", "app/theme.tsx"].map(read),
+  );
+  const shatter = code.slice(code.indexOf("function shatter("), code.indexOf("function blowAway("));
+  assert.match(shatter, /const lands = WINDUP \+ FLIGHT;/);
+  assert.match(shatter, /throwCard\(layer, glass, blow, CRACKED\);/);
+  assert.match(shatter, /return lands \+ CRACKED/);
+  assert.match(theme, /"2": "Darren"/);
+  const login = app.slice(app.indexOf('<main className="guest-screen">'));
+  assert.match(login.slice(0, login.indexOf("</main>")), /Made By Darren \(friendly magician\)/);
+});
