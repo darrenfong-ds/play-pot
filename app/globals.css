@@ -652,10 +652,21 @@ input::placeholder {
 
 /* ---------- Count, spaces, reset ---------- */
 
-/* --head is the scene's height. It never changes, so the list keeps the rest of the screen. */
-/* svh is the screen with the address bar showing, so a short list never scrolls. */
+/*
+ * Everyone inside fits on one screen. --families comes from the page; the rest is
+ * shared out here, so no card size is ever guessed:
+ *   --free  the screen without the dock and the heading line (14.35rem)
+ *   --head  the scene, which gives up a little only when the cards need it
+ *   --card  one family, from 2.25rem on a crowded small phone to 6.3rem
+ * svh is the screen with the address bar showing, so a fitting list never scrolls.
+ */
 .app-shell {
-  --head: 9rem;
+  --families: 1;
+  --free: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14.35rem);
+  --head: clamp(7.75rem, var(--free) - var(--families) * 3.1rem + 0.35rem, 9rem);
+  --room: calc(var(--free) - var(--head));
+  --gap: clamp(0.35rem, var(--room) / var(--families) - 5.4rem, 0.6rem);
+  --card: clamp(2.25rem, (var(--room) + var(--gap)) / var(--families) - var(--gap), 6.3rem);
   min-height: 100vh;
   min-height: 100svh;
 }
@@ -913,7 +924,7 @@ input::placeholder {
 
 .family-list {
   display: grid;
-  gap: 0.6rem;
+  gap: var(--gap);
 }
 
 /*
@@ -994,15 +1005,15 @@ input::placeholder {
 }
 
 .timer-pill strong {
-  width: 3.6rem;
-  height: 3.6rem;
+  width: var(--dial, 3.6rem);
+  height: var(--dial, 3.6rem);
   display: grid;
   place-items: center;
   border-radius: 50%;
   background:
-    radial-gradient(circle, var(--surface) 0 1.44rem, transparent 1.48rem),
+    radial-gradient(circle, var(--surface) 0 calc(var(--dial, 3.6rem) * 0.4), transparent calc(var(--dial, 3.6rem) * 0.411)),
     conic-gradient(var(--line) var(--used, 0%), var(--accent) 0);
-  font-size: 1.45rem;
+  font-size: calc(var(--dial, 3.6rem) * 0.4);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -1051,7 +1062,7 @@ input::placeholder {
   gap: 0.12rem;
 }
 
-/* The adult/child breakdown always has its own line, so a card never changes height. */
+/* The breakdown has its own line while there is room. See "Cards that fit the screen". */
 .family-id-line {
   position: relative;
   display: block;
@@ -1078,6 +1089,10 @@ input::placeholder {
   font-weight: 700;
 }
 
+.family-id-slim {
+  display: none;
+}
+
 .family-pax {
   display: block;
   color: var(--muted);
@@ -1102,16 +1117,22 @@ input::placeholder {
   white-space: nowrap;
 }
 
+.family-due-slim {
+  display: none;
+}
+
+.family-due-slim,
 .family-due-time {
   color: var(--due-time);
 }
 
+.family-card-due .family-due-slim,
 .family-card-due .family-due-time {
   color: var(--due-overdue);
 }
 
 /* What they're wearing is what staff match against the room, so it leads the row. */
-/* Two lines at most: a long description wraps instead of being cut off. */
+/* Two lines at most, and one on the slimmer cards; the editor shows all of it. */
 .visual-note {
   display: -webkit-box;
   overflow: hidden;
@@ -1168,6 +1189,203 @@ input::placeholder {
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
+}
+
+/* ---------- Cards that fit the screen ---------- */
+
+/*
+ * A card is exactly --card tall and lays itself out by the room that leaves:
+ * three full lines, then three tight ones, then two. An open editor or an
+ * earlier-day flag needs its own height, so those cards keep the full layout.
+ */
+.family-card:not(:has(.family-editor[open], .stale-entry-flag)) {
+  --pad: clamp(0.08rem, (var(--card) - 2.25rem) * 0.15, 0.5rem);
+  --inner: calc(var(--card) - 2 * var(--pad) - 0.25rem);
+  --dial: clamp(1.9rem, var(--inner) - 1rem, 3.6rem);
+  container-type: size;
+  height: var(--card);
+  grid-template-columns: clamp(2.2rem, var(--card) - 1.1rem, 3.9rem) minmax(0, 1fr) var(--side, 4.2rem);
+  grid-template-rows: minmax(0, 1fr);
+  padding-block: var(--pad);
+}
+
+.family-card-due:not(:has(.family-editor[open], .stale-entry-flag)) {
+  padding-block: calc(var(--pad) - 1px);
+}
+
+.family-editor:not([open]) summary,
+.family-editor:not([open]) .family-details {
+  height: 100%;
+  justify-content: center;
+}
+
+.family-card .out-button {
+  min-height: 0;
+}
+
+/* Two lines of description share the card with a one-line family. */
+.family-card .visual-note:not(.visual-long) {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+@container (min-height: 4.851rem) {
+  .visual-long + .family-id-line {
+    min-height: 0;
+    padding-left: 1.45rem;
+    white-space: nowrap;
+  }
+
+  .family-card .visual-long + .family-id-line > [aria-hidden] {
+    top: -0.1rem;
+    left: 0;
+    width: 1.1rem;
+    height: 1.35rem;
+  }
+
+  .visual-long + .family-id-line .family-pax {
+    display: inline;
+  }
+
+  .visual-long + .family-id-line .family-id-full {
+    display: none;
+  }
+
+  .visual-long + .family-id-line .family-id-slim {
+    display: inline;
+  }
+
+  .visual-long + .family-id-line .family-pax::before {
+    content: "\a0· ";
+  }
+}
+
+@container (max-height: 4.85rem) {
+  .family-card .visual-note {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow-wrap: normal;
+    word-break: break-all;
+  }
+
+  /* The badge moves beside all the lines. */
+  .family-card .family-details {
+    position: relative;
+    gap: 0;
+    padding-left: 2.1rem;
+  }
+
+  .family-card .family-details .family-id-line {
+    position: static;
+    min-height: 0;
+    padding-left: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .family-card .family-details .family-id-line > [aria-hidden] {
+    top: 50%;
+    left: 0;
+    display: block;
+    transform: translateY(-50%);
+  }
+
+  .family-card .family-details .family-id-line > .family-mark {
+    left: -0.35rem;
+  }
+
+  .family-card .family-pax {
+    display: inline;
+    font-size: 0.82rem;
+  }
+
+  .family-card .family-pax::before {
+    content: "\a0· ";
+  }
+
+  .family-card .family-times {
+    gap: 0.5rem;
+    font-size: 0.88rem;
+  }
+
+  .family-card .family-id-full {
+    display: none;
+  }
+
+  .family-card .family-id-slim {
+    display: inline;
+  }
+}
+
+/* Two lines: description and due time, then who they are. The dial drops its words. */
+@container (max-height: 3.35rem) {
+  .timer-pill {
+    --dial: min(2.7rem, var(--inner));
+  }
+
+  .timer-pill strong {
+    font-size: calc(var(--dial) * 0.46);
+  }
+
+  .timer-pill span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .family-card .family-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: baseline;
+    column-gap: 0.4rem;
+  }
+
+  .family-card .visual-note {
+    padding-right: 0;
+    font-size: clamp(0.88rem, var(--card) * 0.39, 1.04rem);
+    line-height: 1.12;
+  }
+
+  .family-card .family-details .family-id-line {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    line-height: 1.1;
+  }
+
+  .family-card .family-id,
+  .family-card .family-pax {
+    font-size: clamp(0.74rem, var(--card) * 0.33, 0.88rem);
+  }
+
+  .family-card .family-times {
+    display: block;
+    font-size: 0.82rem;
+    line-height: 1.12;
+  }
+
+  .family-card .family-times > span,
+  .family-card .edit-cue {
+    display: none;
+  }
+
+  .family-card .family-times > .family-due-slim {
+    display: inline;
+  }
+
+  .family-card .out-button {
+    flex-direction: row;
+    gap: 0.25rem;
+    font-size: 1rem;
+  }
+
+  .out-button svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
 }
 
 /* ---------- Editing a family ---------- */
@@ -1324,8 +1542,47 @@ input::placeholder {
 
 /* ---------- Checked out ---------- */
 
+/*
+ * Closed, it is a small button on the heading's line, so it takes no room from
+ * the list. The header already says how many are inside, so the heading's words
+ * step aside for it. Open, it is a panel with the theme switch on its first line.
+ */
+.operating-section {
+  position: relative;
+}
+
+.has-recent > .section-heading {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin-block: 0;
+}
+
+.has-recent > .section-heading h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.has-recent .section-count {
+  display: none;
+}
+
 .recent-out-section {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.45rem;
+}
+
+.recent-out-section details:not([open]) {
+  width: fit-content;
+}
+
+.recent-out-hint {
+  margin: 0;
+  padding: 0.3rem 0.9rem 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .recent-out-section details {
@@ -1336,12 +1593,12 @@ input::placeholder {
 }
 
 .recent-out-section summary {
-  min-height: 52px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  width: fit-content;
+  height: calc(2.55rem - 2px);
+  display: flex;
   align-items: center;
-  column-gap: 0.75rem;
-  padding: 0.6rem 0.9rem;
+  gap: 0.4rem;
+  padding: 0 0.7rem;
   cursor: pointer;
   list-style: none;
 }
@@ -1357,10 +1614,8 @@ input::placeholder {
 }
 
 .recent-out-section summary::after {
-  grid-column: 2;
-  grid-row: 1 / 3;
   content: "+";
-  font-size: 1.6rem;
+  font-size: 1.2rem;
   font-weight: 700;
 }
 
@@ -1375,8 +1630,9 @@ input::placeholder {
 }
 
 .recent-out-section summary strong {
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: 700;
+  line-height: 1;
 }
 
 .recent-out-section summary em {
@@ -1388,11 +1644,6 @@ input::placeholder {
   font-size: 0.82rem;
   font-style: normal;
   font-weight: 700;
-}
-
-.recent-out-section summary small {
-  font-size: 0.82rem;
-  font-weight: 600;
 }
 
 .recent-out-list {
@@ -2383,7 +2634,8 @@ input::placeholder {
 /* 360-wide phones, common on Android: narrower sides keep DUE clear of OUT. */
 @media (max-width: 380px) {
   .family-card {
-    grid-template-columns: 3.7rem minmax(0, 1fr) 3.8rem;
+    --side: 3.8rem;
+    grid-template-columns: 3.7rem minmax(0, 1fr) var(--side);
     gap: 0.4rem;
   }
 
@@ -2416,6 +2668,14 @@ input::placeholder {
 
 /* 320-wide phones: tighter columns, and only DUE on the time line. */
 @media (max-width: 340px) {
+  .family-card {
+    --side: 3.3rem;
+  }
+
+  .family-card .family-details .family-pax {
+    font-size: 0.74rem;
+  }
+
   .spaces-card {
     min-width: 4.4rem;
     padding-inline: 0.4rem;
@@ -2482,6 +2742,21 @@ input::placeholder {
 
   .section-heading .theme-switch {
     gap: 0;
+  }
+
+  .recent-out-section summary {
+    gap: 0.3rem;
+    padding: 0 0.5rem;
+  }
+
+  /* Beside four theme names, it wraps to two short lines. */
+  .recent-out-section summary strong {
+    width: min-content;
+    font-size: 0.8rem;
+  }
+
+  .recent-out-section summary::after {
+    display: none;
   }
 
   .section-heading .theme-switch button {

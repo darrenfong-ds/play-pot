@@ -304,7 +304,7 @@
 
 @media (min-width: 350px) {
   :where(.theme-3) .capacity-detail span,
-  :where(.theme-3) .recent-out-section summary small,
+  :where(.theme-3) .recent-out-hint,
   :where(.theme-3) .recent-out-main span,
   :where(.theme-3) .recent-out-times,
   :where(.theme-3) .guest-card small,

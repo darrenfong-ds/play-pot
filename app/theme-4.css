@@ -85,16 +85,16 @@
 
 /* They swim at different depths, so a full tank still shows everyone. */
 :where(.theme-4) .fig {
-  bottom: calc(var(--level, 4rem) - var(--tall) * var(--middle, 0.57));
+  bottom: calc(var(--level, min(4rem, 76cqh)) - var(--tall) * var(--middle, 0.57));
   left: calc(50% + var(--seat) * min(var(--wide) * 1.02, 88cqw / var(--count)));
 }
 
 :where(.theme-4) .fig:nth-child(3n + 2) {
-  --level: 2.35rem;
+  --level: min(2.35rem, 45cqh);
 }
 
 :where(.theme-4) .fig:nth-child(3n) {
-  --level: 3.15rem;
+  --level: min(3.15rem, 60cqh);
 }
 
 /* Where the middle of the drawing sits in its frame, so the sand hides nobody. */

@@ -89,6 +89,8 @@ const WELCOME_FAMILIES: SceneFamily[] = [
   { id: "welcome-3", familyNumber: 3, adults: 1, children: 0 },
   { id: "welcome-4", familyNumber: 4, adults: 0, children: 1 },
 ];
+// Descriptions longer than this may need a second line on a card.
+const LONG_VISUAL = 16;
 const VISUAL_PLACEHOLDER = "Clothing/items only";
 
 function familyLabel(family: Family) {
@@ -374,6 +376,7 @@ function ActiveFamilyCard({
   const fromEarlierDay = isFromEarlierDay(family.enteredAt, now);
   // "12 min left" shows as a large 12 over a small "min left".
   const [timerLead, ...timerRest] = timer.label.split(" ");
+  const [dueClock] = formatClock(familyDueAt(family)).split(/\s/);
   const timeUsed = Math.min(
     1,
     Math.max(0, (now - Date.parse(family.enteredAt)) / (family.timeLimitMinutes * 60_000)),
@@ -424,14 +427,18 @@ function ActiveFamilyCard({
         onSave={onEdit}
         summary={
           <span className="family-details">
-            <span className={family.visual ? "visual-note" : "visual-note visual-missing"}>
+            <span className={`visual-note ${family.visual ? "" : "visual-missing"} ${
+              family.visual.length > LONG_VISUAL ? "visual-long" : ""
+            }`}>
               {family.visual || "No description yet"}
             </span>
             <span className="family-id-line">
               <FamilyBadge familyNumber={family.familyNumber} />
-              <span className="family-id">
+              <span className="family-id family-id-full">
                 {familyLabel(family)} · {familyPax(family)} people
               </span>
+              {/* Slimmer cards show the number alone, with the breakdown beside it. */}
+              <span className="family-id family-id-slim">{familyLabel(family)}</span>
               <span className="family-pax">
                 {familyBreakdown(family)}
               </span>
@@ -441,6 +448,8 @@ function ActiveFamilyCard({
               <span className="family-due-time">
                 Due {formatClock(familyDueAt(family))}
               </span>
+              {/* The slimmest cards show this instead, without AM or PM. */}
+              <span className="family-due-slim">Due {dueClock}</span>
             </span>
           </span>
         }
@@ -1472,7 +1481,11 @@ export default function PlayPotApp() {
   );
 
   return (
-    <main className="app-shell">
+    // The list, its cards and the scene share the screen by this number, in globals.css.
+    <main
+      className="app-shell"
+      style={{ "--families": Math.max(1, activeFamilies.length) } as React.CSSProperties}
+    >
       {dueFlash ? <div key={dueFlash} className="due-flash" aria-hidden="true" /> : null}
       <header className={`status-header mood-${mood}`}>
         <h1 className="sr-only">Play Pot</h1>
@@ -1545,7 +1558,10 @@ export default function PlayPotApp() {
       </header>
 
       <div className="content-stack">
-        <section className="operating-section" aria-labelledby="inside-title">
+        <section
+          className={`operating-section ${recentlyOut.length ? "has-recent" : ""}`}
+          aria-labelledby="inside-title"
+        >
           {recentlyOut.length ? (
             <section
               className="recent-out-section"
@@ -1557,8 +1573,10 @@ export default function PlayPotApp() {
                     <strong>Checked out</strong>
                     <em>{recentlyOut.length}</em>
                   </span>
-                  <small>Last 15 min · put a family back if checked out by mistake</small>
                 </summary>
+                <p className="recent-out-hint">
+                  Last 15 min · put a family back if checked out by mistake
+                </p>
                 <div className="recent-out-list">
                   {recentlyOut.map((family) => (
                     <article className="recent-out-card" key={family.id}>

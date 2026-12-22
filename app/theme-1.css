@@ -802,7 +802,7 @@
 }
 
 :where(.theme-1) .timer-pill strong {
-  background: radial-gradient(circle, var(--surface) 0 1.32rem, transparent 1.36rem),
+  background: radial-gradient(circle, var(--surface) 0 calc(var(--dial, 3.6rem) * 0.367), transparent calc(var(--dial, 3.6rem) * 0.378)),
     conic-gradient(var(--line) var(--used, 0%), var(--aqua-deep) 0);
   font-weight: 800;
 }
@@ -967,10 +967,6 @@
   background: #fff;
   color: var(--ink);
   font-weight: 800;
-}
-
-:where(.theme-1) .recent-out-section summary small {
-  font-weight: 650;
 }
 
 :where(.theme-1) .recent-out-card {
