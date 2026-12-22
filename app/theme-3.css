@@ -90,8 +90,14 @@
   animation: bloom-out 760ms ease-in var(--wait, 0ms) both;
 }
 
-:where(.theme-3) .fig-overdue .fig-art {
-  animation: none;
+/*
+ * A slow breeze crosses the pot from left to right: each stem leans a moment
+ * after the one before it. Only the whole flower moves, which costs a phone
+ * very little.
+ */
+:where(.theme-3) .fig .fig-art {
+  transform-origin: 50% 100%;
+  animation: breeze 6s ease-in-out calc(var(--seat) * 420ms - 12s) infinite;
 }
 
 :where(.theme-3) .bloom,
@@ -202,7 +208,19 @@
   bottom: 0.5rem;
   left: 50%;
   width: 3.2rem;
-  transform: translateX(-50%);
+  margin-left: -1.6rem;
+  transform-origin: 50% 100%;
+  animation: breeze 6s ease-in-out infinite;
+}
+
+@keyframes breeze {
+  0%,
+  100% {
+    transform: rotate(-6deg) skewX(3deg);
+  }
+  50% {
+    transform: rotate(6deg) skewX(-3deg) scale(1.03);
+  }
 }
 
 @keyframes bloom-in {

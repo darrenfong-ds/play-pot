@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { useDancers } from "./dance";
 import { Flower, Sprout } from "./flower";
 
 // The pot is decoration that also counts: one character per person, one stud
@@ -45,7 +46,82 @@ function Topper({ kind }: { kind: number }) {
   );
 }
 
-function Figure({ familyNumber, worried = false }: { familyNumber: number; worried?: boolean }) {
+/** Googly whites, popping out behind the pupils. */
+function DanceEyes() {
+  return (
+    <>
+      <circle className="dance-eye" cx="22" cy="34" r="7.4" />
+      <circle className="dance-eye" cx="38" cy="34" r="7.4" />
+    </>
+  );
+}
+
+function DanceMouth({ move }: { move: number }) {
+  return (
+    <g className="dance-mouth">
+      {move % 2 === 0 ? (
+        <ellipse className="dance-sing" cx="30" cy="50" rx="6.5" ry="7" />
+      ) : (
+        <>
+          <path className="dance-grin" d="M18 44h24c0 9-5 13-12 13s-12-4-12-13Z" />
+          <path className="dance-tongue" d="M25 51c0-3 10-3 10 0v9c0 7-10 7-10 0Z" />
+        </>
+      )}
+    </g>
+  );
+}
+
+/** Three joints and a mitten, so each part can trail the one before it. */
+function ArmLayer({ layer }: { layer: "outline" | "colour" }) {
+  return (
+    <g className={`arm-grow arm-${layer}`}>
+      <g className="arm-joint">
+        <path className="arm-line" d="M0 0V-13" />
+        <g transform="translate(0 -13)">
+          <g className="arm-joint">
+            <path className="arm-line" d="M0 0V-13" />
+            <g transform="translate(0 -13)">
+              <g className="arm-joint">
+                <path className="arm-line" d="M0 0V-11" />
+                <circle className="arm-hand" cy="-13" r="5.4" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** The outline goes under the whole arm, so no joint shows a seam. */
+function Arm() {
+  return (
+    <>
+      <ArmLayer layer="outline" />
+      <ArmLayer layer="colour" />
+    </>
+  );
+}
+
+/** Drawn over the whole crowd, so a neighbour never hides the arms. */
+function DanceArms({ familyNumber }: { familyNumber: number }) {
+  return (
+    <svg className={`fig-arms fig-tone-${look(familyNumber).tone}`} viewBox="0 0 60 93" aria-hidden="true">
+      <g className="arm-left" transform="translate(6 54)"><Arm /></g>
+      <g className="arm-right" transform="translate(54 54) scale(-1 1)"><Arm /></g>
+    </svg>
+  );
+}
+
+function Figure({
+  familyNumber,
+  worried = false,
+  move,
+}: {
+  familyNumber: number;
+  worried?: boolean;
+  move?: number;
+}) {
   const { tone, topper } = look(familyNumber);
   return (
     <svg className={`fig-art fig-tone-${tone}`} viewBox="0 -3 60 93" aria-hidden="true">
@@ -54,10 +130,13 @@ function Figure({ familyNumber, worried = false }: { familyNumber: number; worri
         d={worried ? "M12 52C3 46 1 36 4 28M48 52c9-6 11-16 8-24" : "M11 54c-6 4-8 10-7 17M49 54c6 4 8 10 7 17"}
       />
       <path className="fig-body" d="M8 90V34C8 19 17 10 30 10s22 9 22 24v56Z" />
-      <Topper kind={topper} />
+      <g className="fig-hair">
+        <Topper kind={topper} />
+      </g>
       <g className="fig-eyes">
-        <circle cx="22" cy="35" r="3.6" />
-        <circle cx="38" cy="35" r="3.6" />
+        {move === undefined ? null : <DanceEyes />}
+        <circle className="fig-pupil" cx="22" cy="35" r="3.6" />
+        <circle className="fig-pupil fig-pupil-right" cx="38" cy="35" r="3.6" />
       </g>
       <g className="fig-cheeks">
         <circle cx="16" cy="43" r="3" />
@@ -66,8 +145,9 @@ function Figure({ familyNumber, worried = false }: { familyNumber: number; worri
       {worried ? (
         <ellipse className="fig-mouth-open" cx="30" cy="47" rx="4" ry="5" />
       ) : (
-        <path className="fig-line" d="M24 44c3 4 9 4 12 0" />
+        <path className="fig-line fig-smile" d="M24 44c3 4 9 4 12 0" />
       )}
+      {move === undefined ? null : <DanceMouth move={move} />}
     </svg>
   );
 }
@@ -76,16 +156,18 @@ function Figure({ familyNumber, worried = false }: { familyNumber: number; worri
 function Person({
   familyNumber,
   worried,
+  move,
   flowers,
 }: {
   familyNumber: number;
   worried?: boolean;
+  move?: number;
   flowers?: boolean;
 }) {
   return flowers ? (
     <Flower familyNumber={familyNumber} />
   ) : (
-    <Figure familyNumber={familyNumber} worried={worried} />
+    <Figure familyNumber={familyNumber} worried={worried} move={move} />
   );
 }
 
@@ -144,6 +226,11 @@ export function PotScene({
       })),
     ]);
   const count = people.length;
+  // Overdue families keep their own worried bounce, so it still stands out.
+  const dancers = useDancers(
+    people.filter(({ family }) => !family.overdue && !family.leaving).map(({ key }) => key),
+    !flowers,
+  );
 
   return (
     <div className="pot-scene" aria-hidden="true">
@@ -166,12 +253,13 @@ export function PotScene({
             const seat = index - (count - 1) / 2;
             // The rim curves up towards the sides, so people there stand higher.
             const lift = ((2 * seat) / Math.max(count, 8)) ** 2;
+            const move = family.overdue || family.leaving ? undefined : dancers[key];
             return (
               <span
                 key={key}
                 className={`fig fig-${kind} ${family.leaving ? "fig-leaving" : ""} ${
                   family.overdue ? "fig-overdue" : ""
-                }`}
+                } ${move === undefined ? "" : `fig-dance dance-${move}`}`}
                 style={{
                   "--seat": seat,
                   "--lift": lift.toFixed(3),
@@ -183,9 +271,11 @@ export function PotScene({
                   <Person
                     familyNumber={family.familyNumber}
                     worried={family.overdue}
+                    move={move}
                     flowers={flowers}
                   />
                 </span>
+                {move === undefined ? null : <DanceArms familyNumber={family.familyNumber} />}
               </span>
             );
           })

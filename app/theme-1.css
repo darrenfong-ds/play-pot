@@ -337,6 +337,413 @@
   }
 }
 
+/* ---------- The goofy dances ---------- */
+
+/*
+ * The body never moves: only arms, eyes, mouth and hair do. The extra parts grow
+ * out of nothing and shrink back, and every loop starts and ends at rest and
+ * fits --dance a whole number of times, so a dance never jumps.
+ */
+:where(.theme-1) .fig-dance {
+  --dance: 4800ms;
+}
+
+:where(.theme-1) .fig-arms {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  overflow: visible;
+  transform: translateX(-50%);
+}
+
+:where(.theme-1) .fig-child .fig-arms {
+  width: 72%;
+}
+
+:where(.theme-1) .arm-grow {
+  transform-origin: 0 0;
+  animation: dance-arm-grow var(--dance) ease-in-out both;
+}
+
+:where(.theme-1) .arm-line {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+:where(.theme-1) .arm-hand {
+  fill: var(--tone);
+}
+
+:where(.theme-1) .arm-outline .arm-line {
+  stroke: var(--ink);
+  stroke-width: 9.6;
+}
+
+:where(.theme-1) .arm-outline .arm-hand {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 4.8;
+}
+
+/* Each joint runs a little behind the one above it, which makes the noodle. */
+:where(.theme-1) .arm-joint {
+  --from: var(--from-1);
+  --to: var(--to-1);
+  --late: 0ms;
+  transform-origin: 0 0;
+  animation: dance-swing var(--beat) ease-in-out calc(var(--late) + var(--side, 0ms) - 2400ms) infinite alternate;
+}
+
+:where(.theme-1) .arm-joint .arm-joint {
+  --from: var(--from-2);
+  --to: var(--to-2);
+  --late: 130ms;
+}
+
+:where(.theme-1) .arm-joint .arm-joint .arm-joint {
+  --from: var(--from-3);
+  --to: var(--to-3);
+  --late: 260ms;
+}
+
+:where(.theme-1) .dance-eye {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dance-pop var(--dance) ease-in-out both;
+}
+
+:where(.theme-1) .fig-dance .fig-arm,
+:where(.theme-1) .fig-dance .fig-smile {
+  animation: dance-hide var(--dance) linear both;
+}
+
+:where(.theme-1) .dance-mouth {
+  transform-box: fill-box;
+  transform-origin: 50% 20%;
+  animation: dance-pop var(--dance) ease-in-out both;
+}
+
+:where(.theme-1) .dance-sing,
+:where(.theme-1) .dance-grin {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+:where(.theme-1) .dance-tongue {
+  fill: #ff6f91;
+  stroke: var(--ink);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: dance-wag 600ms ease-in-out infinite;
+}
+
+:where(.theme-1) .fig-hair {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* 0: the inflatable tube man, singing, with rolling eyes. */
+:where(.theme-1) .dance-0 {
+  --beat: 600ms;
+  --from-1: -46deg;
+  --to-1: -14deg;
+  --from-2: -30deg;
+  --to-2: 26deg;
+  --from-3: -58deg;
+  --to-3: 48deg;
+}
+
+:where(.theme-1) .dance-0 .arm-right {
+  --side: 300ms;
+}
+
+:where(.theme-1) .dance-0 .fig-pupil {
+  animation: dance-roll 1200ms linear infinite;
+}
+
+:where(.theme-1) .dance-0 .dance-sing {
+  animation: dance-sing 600ms ease-in-out infinite;
+}
+
+:where(.theme-1) .dance-0 .fig-hair {
+  animation: dance-hair-sway 1200ms ease-in-out infinite;
+}
+
+/* 1: the chicken, cross-eyed, with its tongue out. */
+:where(.theme-1) .dance-1 {
+  --beat: 300ms;
+  --from-1: -122deg;
+  --to-1: -64deg;
+  --from-2: 84deg;
+  --to-2: 52deg;
+  --from-3: 74deg;
+  --to-3: 58deg;
+}
+
+:where(.theme-1) .dance-1 .fig-pupil {
+  --cross: 3.4px;
+  animation: dance-cross 1200ms ease-in-out infinite;
+}
+
+:where(.theme-1) .dance-1 .fig-pupil-right {
+  --cross: -3.4px;
+}
+
+:where(.theme-1) .dance-1 .fig-hair {
+  animation: dance-hair-hop 600ms ease-in-out infinite;
+}
+
+/* 2: disco points, one arm up while the other drops, eyes darting. */
+:where(.theme-1) .dance-2 {
+  --beat: 600ms;
+  --from-1: -84deg;
+  --to-1: -14deg;
+  --from-2: -6deg;
+  --to-2: 6deg;
+  --from-3: 34deg;
+  --to-3: -20deg;
+}
+
+:where(.theme-1) .dance-2 .arm-right {
+  --side: 600ms;
+}
+
+:where(.theme-1) .dance-2 .fig-pupil {
+  animation: dance-dart 1200ms ease-in-out infinite;
+}
+
+:where(.theme-1) .dance-2 .dance-sing {
+  animation: dance-slide 1200ms ease-in-out infinite;
+}
+
+:where(.theme-1) .dance-2 .fig-hair {
+  animation: dance-hair-spin 1200ms ease-in-out infinite;
+}
+
+/* 3: hands whirling like helicopters, one eye up and one eye down. */
+:where(.theme-1) .dance-3 {
+  --beat: 600ms;
+  --from-1: -52deg;
+  --to-1: -34deg;
+  --from-2: 14deg;
+  --to-2: 34deg;
+}
+
+:where(.theme-1) .dance-3 .arm-joint .arm-joint .arm-joint {
+  animation: dance-windmill 600ms linear var(--side, 0ms) infinite;
+}
+
+:where(.theme-1) .dance-3 .arm-right {
+  --side: -300ms;
+}
+
+:where(.theme-1) .dance-3 .fig-pupil {
+  --bob: -3.4px;
+  animation: dance-bob 800ms ease-in-out infinite;
+}
+
+:where(.theme-1) .dance-3 .fig-pupil-right {
+  --bob: 3.4px;
+}
+
+:where(.theme-1) .dance-3 .fig-hair {
+  animation: dance-hair-hop 1200ms ease-in-out infinite;
+}
+
+@keyframes dance-arm-grow {
+  0%,
+  100% {
+    transform: scale(0);
+  }
+  9% {
+    transform: scale(1.12);
+  }
+  14%,
+  88% {
+    transform: scale(1);
+  }
+}
+
+@keyframes dance-pop {
+  0%,
+  100% {
+    transform: scale(0);
+  }
+  7% {
+    transform: scale(1.18);
+  }
+  12%,
+  91% {
+    transform: scale(1);
+  }
+}
+
+@keyframes dance-hide {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  4%,
+  96% {
+    opacity: 0;
+  }
+}
+
+@keyframes dance-swing {
+  from {
+    transform: rotate(var(--from));
+  }
+  to {
+    transform: rotate(var(--to));
+  }
+}
+
+@keyframes dance-windmill {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes dance-roll {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translate(0, -3.4px);
+  }
+  25% {
+    transform: translate(2.5px, -2.4px);
+  }
+  37% {
+    transform: translate(3.4px, 0);
+  }
+  50% {
+    transform: translate(2.4px, 2.4px);
+  }
+  62% {
+    transform: translate(0, 3.4px);
+  }
+  75% {
+    transform: translate(-2.6px, 2px);
+  }
+  88% {
+    transform: translate(-2.8px, -1px);
+  }
+}
+
+@keyframes dance-cross {
+  0%,
+  100% {
+    transform: none;
+  }
+  25%,
+  60% {
+    transform: translateX(var(--cross));
+  }
+  80% {
+    transform: translateX(calc(var(--cross) * -0.8));
+  }
+}
+
+@keyframes dance-dart {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  40% {
+    transform: translateX(-3.6px);
+  }
+  60%,
+  80% {
+    transform: translateX(3.6px);
+  }
+}
+
+@keyframes dance-bob {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(var(--bob));
+  }
+  75% {
+    transform: translateY(calc(var(--bob) * -1));
+  }
+}
+
+@keyframes dance-sing {
+  50% {
+    transform: scale(1.25, 0.4);
+  }
+}
+
+@keyframes dance-slide {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-6px) scale(0.75, 0.9);
+  }
+  75% {
+    transform: translateX(6px) scale(0.75, 0.9);
+  }
+}
+
+@keyframes dance-wag {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(24deg) scaleY(1.15);
+  }
+  75% {
+    transform: rotate(-24deg) scaleY(1.15);
+  }
+}
+
+@keyframes dance-hair-sway {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-16deg) skewX(8deg);
+  }
+  75% {
+    transform: rotate(16deg) skewX(-8deg);
+  }
+}
+
+@keyframes dance-hair-hop {
+  50% {
+    transform: translateY(-6px) rotate(7deg) scaleY(1.12);
+  }
+}
+
+@keyframes dance-hair-spin {
+  50% {
+    transform: scaleX(-1);
+  }
+}
+
 :where(.theme-1) .status-header {
   background: linear-gradient(var(--ink) env(safe-area-inset-top), transparent 0) var(--sky-safe);
   color: var(--ink);
