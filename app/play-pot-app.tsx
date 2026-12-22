@@ -1472,15 +1472,7 @@ export default function PlayPotApp() {
   );
 
   return (
-    <main
-      className={`app-shell ${activeFamilies.length >= 4 ? "app-shell-busy" : ""}`}
-      style={
-        {
-          "--families": activeFamilies.length,
-          "--records": recentlyOut.length ? 1 : 0,
-        } as React.CSSProperties
-      }
-    >
+    <main className="app-shell">
       {dueFlash ? <div key={dueFlash} className="due-flash" aria-hidden="true" /> : null}
       <header className={`status-header mood-${mood}`}>
         <h1 className="sr-only">Play Pot</h1>

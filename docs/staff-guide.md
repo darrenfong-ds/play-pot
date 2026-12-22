@@ -18,7 +18,7 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 - Visual identifiers should be short, neutral clothing or object descriptions. Do not record names, ethnicity, nationality, ticket numbers, photos, or dates of birth.
 - A compact `Next due` strip always points to the family whose timer reaches its limit first. It is an indicator only and never performs an automatic OUT.
 - On Android phones, two long vibrations mean a family's time has just run out. This needs Play Pot open on screen; if the phone was locked or in another app, it vibrates when staff return. iPhones cannot vibrate, so the edge of the screen also flashes amber on every phone.
-- Families are listed by due time: the family due next is at the bottom, directly above the `Enter` button, and newer families are higher up. In Theme 1, space above a long list lets staff pull any family down into thumb reach. In Theme 2 the picture stays small and the list has the rest of the screen. In both, each timer fills up as its time is used.
+- Families are listed by due time: the family due next is at the bottom, directly above the `Enter` button, and newer families are higher up. The picture at the top stays small, so the list has the rest of the screen. Each timer fills up as its time is used.
 
 ## Device memory and read-only live view
 

@@ -25,10 +25,19 @@ uniform float height;
 uniform vec3 deep;
 uniform vec3 bright;
 
+// Whole numbers only, which every graphics chip rounds the same way. Neighbouring
+// cells must agree on the corners they share, or the flames break into blocks.
+float wrap(float x) {
+  return x - floor((x + 0.5) / 289.0) * 289.0;
+}
+
+float shuffle(float x) {
+  return wrap((x * 34.0 + 1.0) * x);
+}
+
 float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+  p = floor(p + 0.5);
+  return shuffle(shuffle(wrap(p.x)) + wrap(p.y)) / 289.0;
 }
 
 float noise(vec2 p) {

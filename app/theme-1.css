@@ -337,31 +337,6 @@
   }
 }
 
-/*
- * The pot takes whatever height the cards and dock leave: big on a quiet shift,
- * small on a busy one or while editing. The list fills from the bottom.
- */
-:where(.theme-1) .app-shell {
-  --head: clamp(
-    9rem,
-    calc(100svh - 15.2rem - max(1, var(--families)) * 6.4rem - var(--records) * 4.6rem),
-    23rem
-  );
-}
-
-:where(.theme-1) .app-shell:has(.family-editor[open]) {
-  --head: 9rem;
-}
-
-:where(.theme-1) .content-stack {
-  justify-content: flex-end;
-}
-
-/* Room above a long list lets its top card scroll down into thumb reach. */
-:where(.theme-1) .app-shell-busy .content-stack {
-  padding-top: 38vh;
-}
-
 :where(.theme-1) .status-header {
   background: linear-gradient(var(--ink) env(safe-area-inset-top), transparent 0) var(--sky-safe);
   color: var(--ink);
@@ -1009,11 +984,6 @@
 }
 
 @media (max-height: 480px) {
-:where(.theme-1) .app-shell,
-:where(.theme-1) .app-shell:has(.family-editor[open]) {
-  --head: 4rem;
-}
-
 :where(.theme-1) .status-header .pot-scene {
   display: none;
 }
