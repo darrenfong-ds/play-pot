@@ -3,11 +3,13 @@
 A mobile web app I built to replace manual session tracking at the Play Pot area of **Children's Museum Singapore**, where I work on the front line. It has been piloted by the front-line team on shift since **August 2026**.
 
 <p>
-  <img src="docs/screenshots/01-inside-now-jolly.png" width="240" alt="Staff phone in the Jolly theme, a bright blue pot of characters: 12 of 15 people inside, family timers sorted by due time, one family 2 minutes over highlighted in amber" />
+  <img src="docs/screenshots/01-inside-now-jolly.png" width="190" alt="Staff phone in the Jolly theme, a bright blue pot of characters: 12 of 15 people inside, family timers sorted by due time, one family 2 minutes over highlighted in amber" />
   &nbsp;
-  <img src="docs/screenshots/01-inside-now-quiet.png" width="240" alt="The same screen in the Quiet theme: dark silhouettes in front of violet flames, one of them lit up" />
+  <img src="docs/screenshots/01-inside-now-quiet.png" width="190" alt="The same screen in the Quiet theme: dark silhouettes in front of violet flames, one of them lit up" />
   &nbsp;
-  <img src="docs/screenshots/01-inside-now-breezy.png" width="240" alt="The same screen in the Breezy theme: a porcelain pot of flowers on Peranakan tiles, with larger small print" />
+  <img src="docs/screenshots/01-inside-now-breezy.png" width="190" alt="The same screen in the Breezy theme: a porcelain pot of flowers on Peranakan tiles, with larger small print" />
+  &nbsp;
+  <img src="docs/screenshots/01-inside-now-bubbly.png" width="190" alt="The same screen in the Bubbly theme: an aquarium where each family is a different sea creature, from striped fish to a kraken" />
 </p>
 <p>
   <img src="docs/screenshots/02-over-capacity-confirm.png" width="240" alt="Entry above the normal capacity of 15 asks for a second confirmation" />
@@ -44,7 +46,7 @@ Play Pot runs timed sessions for families, with a normal capacity of 15 people a
 
 1. **Spotted the problem on shift:** staff were tracking Play Pot sessions manually.
 2. **Turned the operating rules into software:** 15 people normal, 20 maximum and 15-minute sessions are all enforced by the app and pinned by automated tests.
-3. **Piloted it with the front-line team** (August 2026), with staff using it on shift, and **iterated on their feedback**. For example, I moved the entry and next check-out buttons into thumb reach, rewrote the labels in plain staff wording, and added a Reset button for a clean slate. I later redesigned the look and added three themes, a bright blue pot, a dark aura and Peranakan flowers with larger small print, which each phone can switch between. Three alternative layouts were prototyped along the way (branches `proto/a`, `proto/b`, `proto/c`).
+3. **Piloted it with the front-line team** (August 2026), with staff using it on shift, and **iterated on their feedback**. For example, I moved the entry and next check-out buttons into thumb reach, rewrote the labels in plain staff wording, and added a Reset button for a clean slate. I later redesigned the look and added four themes, a bright blue pot, a dark aura, Peranakan flowers with larger small print and an aquarium, which each phone can switch between. Three alternative layouts were prototyped along the way (branches `proto/a`, `proto/b`, `proto/c`).
 4. **Reviewed it:** a written audit with the fix status of each finding is in [docs/audit-2026-09-23.md](docs/audit-2026-09-23.md).
 5. **Moved hosting** to a self-managed Cloudflare Workers deployment.
 
