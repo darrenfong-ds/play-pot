@@ -1336,6 +1336,7 @@ export default function PlayPotApp() {
         {confirmStartFresh ? (
           <ConfirmDialog
             dialogRef={confirmationDialogRef}
+            onDismiss={handleConfirmationNo}
             tone="delete"
             titleId="confirm-start-fresh-title"
             title={<>Start fresh on this phone?</>}
@@ -1772,6 +1773,7 @@ export default function PlayPotApp() {
       {outCandidate ? (
         <ConfirmDialog
           dialogRef={confirmationDialogRef}
+          onDismiss={handleConfirmationNo}
           tone="out"
           titleId="confirm-out-title"
           art={<FamilyArt family={outCandidate} />}
@@ -1812,6 +1814,7 @@ export default function PlayPotApp() {
       {confirmFlex ? (
         <ConfirmDialog
           dialogRef={confirmationDialogRef}
+          onDismiss={handleConfirmationNo}
           tone="overflow"
           titleId="confirm-flex-title"
           title={<>Enter above {CAPACITY}?</>}
@@ -1850,6 +1853,7 @@ export default function PlayPotApp() {
       {restoreCandidate ? (
         <ConfirmDialog
           dialogRef={confirmationDialogRef}
+          onDismiss={handleConfirmationNo}
           tone={restoreProjectedPax > CAPACITY ? "overflow" : "safe"}
           titleId="confirm-restore-title"
           art={<FamilyArt family={restoreCandidate} />}
@@ -1896,6 +1900,7 @@ export default function PlayPotApp() {
       {deleteCandidate ? (
         <ConfirmDialog
           dialogRef={confirmationDialogRef}
+          onDismiss={handleConfirmationNo}
           tone="delete"
           titleId="confirm-delete-title"
           art={<FamilyArt family={deleteCandidate} />}
@@ -1936,6 +1941,7 @@ export default function PlayPotApp() {
       {confirmDeleteAll ? (
         <ConfirmDialog
           dialogRef={confirmationDialogRef}
+          onDismiss={handleConfirmationNo}
           tone="delete"
           titleId="confirm-delete-all-title"
           title={<>Delete all checked-out records?</>}
@@ -1975,6 +1981,7 @@ export default function PlayPotApp() {
       {editCandidate ? (
         <ConfirmDialog
           dialogRef={confirmationDialogRef}
+          onDismiss={handleConfirmationNo}
           tone="overflow"
           titleId="confirm-edit-title"
           title={<>Save this count change?</>}
@@ -2025,6 +2032,7 @@ export default function PlayPotApp() {
       {confirmReset ? (
         <ConfirmDialog
           dialogRef={confirmationDialogRef}
+          onDismiss={handleConfirmationNo}
           tone="delete"
           titleId="confirm-reset-title"
           title={<>Reset to a clean slate?</>}

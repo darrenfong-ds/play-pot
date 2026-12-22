@@ -26,7 +26,7 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 
 ## Device memory and read-only live view
 
-`Out` first asks for confirmation with `No` on the left and `Yes, check out` on the right. A confirmed OUT also offers a short undo. For accidental check-outs, a small `Checked out` button beside the theme names, above the active family cards, keeps the family number, adult/child count, visual, IN time, OUT time, and timer setting for up to 15 minutes. `Put back inside` restores a family with its original IN time. Staff can also manually delete one recent record after a second confirmation, with `No` on the left and `Yes, delete` on the right.
+`Out` first asks for confirmation with `No` on the left and `Yes, check out` on the right. Tapping anywhere outside the box means `No`, here and in every other confirmation. A confirmed OUT also offers a short undo. For accidental check-outs, a small `Checked out` button beside the theme names, above the active family cards, keeps the family number, adult/child count, visual, IN time, OUT time, and timer setting for up to 15 minutes. `Put back inside` restores a family with its original IN time. Staff can also manually delete one recent record after a second confirmation, with `No` on the left and `Yes, delete` on the right.
 
 `Reset` at the top right clears the whole phone to a clean slate: every family inside and every checked-out record, after a `No` / `Yes, reset all` confirmation. Numbering then starts again at #1. It cannot be undone. Each theme clears the list with its own short animation; the reset is already saved, so the next family can be entered straight away.
 

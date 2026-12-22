@@ -14,6 +14,7 @@ export function ConfirmDialog({
   title,
   copy,
   art,
+  onDismiss,
   children,
 }: {
   dialogRef: RefObject<HTMLElement | null>;
@@ -22,11 +23,19 @@ export function ConfirmDialog({
   title: ReactNode;
   copy: ReactNode;
   art?: ReactNode;
+  /** A tap anywhere outside the box means the same as No. */
+  onDismiss: () => void;
   children: ReactNode;
 }) {
   const copyId = `${titleId}-copy`;
   return (
-    <div className="confirm-overlay">
+    <div
+      className="confirm-overlay"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onDismiss();
+      }}
+    >
       <section
         ref={dialogRef}
         className={TONE_CLASS[tone]}
