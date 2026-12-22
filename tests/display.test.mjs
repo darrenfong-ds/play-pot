@@ -51,7 +51,7 @@ test("uses the clothing-or-items placeholder on every visual field", async () =>
   const client = await readSource("app/play-pot-app.tsx");
   assert.match(
     client,
-    /const VISUAL_PLACEHOLDER = "Clothing or items only, e\.g\. red stroller";/,
+    /const VISUAL_PLACEHOLDER = "Clothing\/items only";/,
   );
   assert.equal(client.match(/placeholder=\{VISUAL_PLACEHOLDER\}/g)?.length, 2);
   assert.doesNotMatch(client, /placeholder="/);

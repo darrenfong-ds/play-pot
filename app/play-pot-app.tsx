@@ -80,7 +80,7 @@ const ACTION_NOTICE_MILLISECONDS = 1_000;
 // Two long pulses, unlike the short buzz that confirms a tap.
 const DUE_VIBRATION = [400, 200, 400];
 const DUE_FLASH_MILLISECONDS = 3_000;
-const VISUAL_PLACEHOLDER = "Clothing or items only, e.g. red stroller";
+const VISUAL_PLACEHOLDER = "Clothing/items only";
 
 function familyLabel(family: Family) {
   return `#${family.familyNumber}`;
@@ -856,11 +856,13 @@ export default function PlayPotApp() {
     return () => window.removeEventListener("scroll", trackBottom);
   }, []);
 
-  // Keeps the family due next directly above ENTER after every change.
+  // Keeps the family due next directly above ENTER after every change and overdue alert.
   useLayoutEffect(() => {
     if (authState !== "ready" || !state || !stickToBottomRef.current) return;
+    // Never move the page under someone who is editing a family.
+    if (document.querySelector(".family-editor[open]")) return;
     window.scrollTo(0, document.documentElement.scrollHeight);
-  }, [authState, state]);
+  }, [authState, state, dueFlash]);
 
   // A layout effect stamps the open time before any later tap is handled.
   useLayoutEffect(() => {

@@ -188,6 +188,16 @@ test("shows the blocked entry button at full opacity with readable contrast", as
   assert.ok(amberContrast >= 4.5, `${ink} on ${amber} is ${amberContrast.toFixed(2)}:1`);
 });
 
+test("keeps a card the same height when its time runs out", async () => {
+  const css = await readSource("app/globals.css");
+  assert.match(cssRule(css, ".family-pax"), /display: block;/);
+  const edge = (rule) => Number(rule.match(/border: (\d+)px/)[1]);
+  const card = cssRule(css, ".family-card");
+  const due = cssRule(css, ".family-card-due");
+  assert.match(card, /padding: 0\.5rem;/);
+  assert.equal(edge(due) - edge(card), Number(due.match(/padding: calc\(0\.5rem - (\d+)px\);/)[1]));
+});
+
 test("allows pinch zoom", async () => {
   const layout = await readSource("app/layout.tsx");
   assert.doesNotMatch(layout, /maximumScale|minimumScale|userScalable/);
