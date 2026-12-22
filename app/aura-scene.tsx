@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { AuraField, type AuraMood } from "./aura-field";
-import { useAwakening } from "./awakening";
+import { AWAKENING_MS, useAwakening } from "./awakening";
 import { useStill } from "./motion";
+import { tappedPerson } from "./tapped";
 
 // The scene is decoration that also counts: one silhouette per person, one bar
 // segment per place. The numbers beside it say the same to screen readers.
@@ -37,8 +38,9 @@ const HAIR_UP =
 const COAT_UP =
   "M22 53L6 57L-13 41L-6 58L-22 58L-6 73L-16 80L2 92H78L96 80L86 73L102 58L86 58L93 41L74 57L58 53Z";
 
-function rimColour(familyNumber: number) {
-  const hex = RIMS[Math.max(0, familyNumber - 1) % TONES];
+function rimColour(family: AuraFamily) {
+  // Overdue is --amber in globals.css.
+  const hex = family.overdue ? "#ffb931" : RIMS[Math.max(0, family.familyNumber - 1) % TONES];
   return [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number];
 }
 
@@ -141,20 +143,24 @@ export function AuraScene({
       })),
     ]);
   const count = people.length;
-  // Overdue families already burn gold on their own, so they only join the full pot.
   const still = useStill();
-  const awakening = useAwakening(
-    people.filter(({ family }) => !family.overdue && !family.leaving).map(({ key }) => key),
-    pax !== undefined && pax >= normal,
-    !still,
-  );
-  const all = awakening?.who === "all";
-  const middle = all ? (count - 1) / 2 : people.findIndex(({ key }) => key === awakening?.who);
+  const { awakening, awaken } = useAwakening(!still);
   // Someone who has just left takes the awakening with them.
-  const active = awakening && (all || middle >= 0) ? awakening : null;
+  const middle = people.findIndex(
+    ({ family, key }) => key === awakening?.person && !family.leaving,
+  );
+  const active = middle >= 0 ? awakening : null;
 
   return (
-    <div className="aura-scene" aria-hidden="true">
+    // Only a bit of fun, so it stays hidden from screen readers and the keyboard.
+    <div
+      className="aura-scene"
+      aria-hidden="true"
+      onClick={(event) => {
+        const person = tappedPerson(event);
+        if (person) awaken(person);
+      }}
+    >
       <AuraField
         mood={mood}
         fill={(pax ?? Math.max(count, 8)) / PLACES}
@@ -162,23 +168,24 @@ export function AuraScene({
         still={still}
         surge={active && {
           turn: active.turn,
-          length: active.length,
-          tint: all ? undefined : rimColour(people[middle].family.familyNumber),
+          length: AWAKENING_MS,
+          tint: rimColour(people[middle].family),
         }}
       />
       <div
-        className={`aura-crowd ${active && !all ? "crowd-hushed" : ""}`}
+        className={`aura-crowd ${active ? "crowd-hushed" : ""}`}
         style={{
           "--count": Math.max(1, count),
           "--size": count <= 5 ? 1 : count <= 11 ? 0.92 : 0.84,
-          "--awake": `${active?.length ?? 0}ms`,
+          "--awake": `${AWAKENING_MS}ms`,
         } as CSSProperties}
       >
         {people.map(({ family, kind, key, order }, index) => {
-          const awake = active !== null && !family.leaving && (all || index === middle);
+          const awake = active !== null && index === middle;
           return (
           <span
             key={key}
+            data-person={key}
             className={`person person-${kind} ${family.leaving ? "person-leaving" : ""} ${
               family.overdue ? "person-overdue" : ""
             } ${awake ? "person-awake" : ""}`}
@@ -192,8 +199,7 @@ export function AuraScene({
             <span className="person-rise">
               <Silhouette familyNumber={family.familyNumber} awake={awake} />
             </span>
-            {/* Every third figure is enough when all of them awaken. */}
-            {awake && (!all || index % 3 === 1) ? <Charge familyNumber={family.familyNumber} /> : null}
+            {awake ? <Charge familyNumber={family.familyNumber} /> : null}
           </span>
           );
         })}

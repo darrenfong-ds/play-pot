@@ -4,12 +4,20 @@ import test from "node:test";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("adds dancers as the pot fills, and never the whole crowd", async () => {
-  const code = await read("app/dance.ts");
-  const max = Number(code.match(/MAX_DANCERS = (\d+)/)[1]);
-  const body = code.match(/function dancersFor\(people: number\): number \{([\s\S]*?)\n\}/)[1];
-  const dancersFor = new Function("people", "MAX_DANCERS", body);
-  assert.deepEqual([0, 1, 5, 6, 11, 12, 20].map((people) => dancersFor(people, max)), [0, 1, 1, 2, 2, 3, 3]);
+test("moves nobody until someone taps them", async () => {
+  const [dance, awakening, pot, aura] = await Promise.all(
+    ["app/dance.ts", "app/awakening.ts", "app/pot-scene.tsx", "app/aura-scene.tsx"].map(read),
+  );
+  // Nothing may start on a timer or when the screen opens: only the tap does.
+  for (const code of [dance, awakening]) {
+    for (const [effect] of code.matchAll(/useEffect\([\s\S]*?\[enabled\],?\s*\)/g)) {
+      assert.doesNotMatch(effect, /setTimeout|setInterval/);
+    }
+  }
+  assert.match(pot, /tappedPerson\(event\);\s*if \(person\) dance\(person\)/);
+  assert.match(aura, /tappedPerson\(event\);\s*if \(person\) awaken\(person\)/);
+  assert.equal(pot.match(/\bdance\(/g).length, 1);
+  assert.equal(aura.match(/\bawaken\(/g).length, 1);
 });
 
 test("gives every dance move a style and the same length as its timer", async () => {

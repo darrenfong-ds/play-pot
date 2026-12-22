@@ -133,6 +133,14 @@ input::placeholder {
   background: radial-gradient(70% 90% at 50% 100%, var(--aura), transparent);
 }
 
+/* People can be tapped; what is drawn in front of them must not get in the way. */
+.aura-crowd,
+.pot-crowd {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .aura-field[data-live] {
   background: none;
 }
@@ -268,8 +276,7 @@ input::placeholder {
 /* ---------- The Awakening ---------- */
 
 /*
- * One figure at a time, or everyone when the pot fills. Every part starts and
- * ends hidden or at rest within --awake, in step with the flames in
+ * One tapped figure at a time. Every part starts and ends hidden or at rest within --awake, in step with the flames in
  * aura-field.tsx: hush to 21%, surge, hold to 72%, then the drop.
  */
 .person-awake .shade {

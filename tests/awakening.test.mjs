@@ -14,6 +14,7 @@ test("lights each awakening in its family's own colour", async () => {
 });
 
 test("awakens nobody on a phone that asks for less motion", async () => {
-  const code = await read("app/awakening.ts");
-  assert.ok(code.indexOf("prefers-reduced-motion") < code.indexOf("setTimeout"));
+  const [code, tapped] = await Promise.all([read("app/awakening.ts"), read("app/tapped.ts")]);
+  assert.match(tapped, /prefers-reduced-motion: reduce/);
+  assert.match(code, /if \(!enabled \|\| wantsLessMotion\(\)\) return;/);
 });

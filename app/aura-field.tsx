@@ -11,8 +11,8 @@ type Aura = { height: number; deep: Colour; bright: Colour };
 export type Surge = {
   turn: number;
   length: number;
-  /** The column's colour. Without one, all the flames rise in their own colour. */
-  tint?: Colour;
+  /** The column's colour. */
+  tint: Colour;
 };
 
 // The aura is drawn small and stretched: soft flames hide it, and a phone that
@@ -36,7 +36,6 @@ uniform vec3 deep;
 uniform vec3 bright;
 // The awakening: where it is, how strong, and the shockwave running out from it.
 uniform float centre;
-uniform float everyone;
 uniform float hush;
 uniform float surge;
 uniform float wave;
@@ -105,7 +104,7 @@ void main() {
 
   // A column of the family's colour, with ragged edges.
   float edge = (away + (flame - 0.5) * 0.3) / (0.2 + 0.06 * uv.y);
-  float column = mix(exp(-edge * edge), 0.45, everyone) * surge;
+  float column = exp(-edge * edge) * surge;
   power += column * (0.4 + flame * 1.3) * (1.0 - 0.3 * uv.y);
   vec3 low = mix(deep, tint * 0.5, column);
   vec3 high = mix(bright, tint, column);
@@ -236,9 +235,9 @@ export function AuraField({
       surgeRef.current = null;
       return;
     }
-    const figure = surge.tint
-      ? canvasRef.current?.parentElement?.querySelector(".person-awake")?.getBoundingClientRect()
-      : undefined;
+    const figure = canvasRef.current?.parentElement
+      ?.querySelector(".person-awake")
+      ?.getBoundingClientRect();
     const middle = figure ? figure.left + figure.width / 2 : scene.left + scene.width / 2;
     surgeRef.current = {
       ...surge,
@@ -277,7 +276,7 @@ export function AuraField({
     const uniforms = {
       size: at("size"), time: at("time"), height: at("height"),
       deep: at("deep"), bright: at("bright"),
-      centre: at("centre"), everyone: at("everyone"), hush: at("hush"), surge: at("surge"),
+      centre: at("centre"), hush: at("hush"), surge: at("surge"),
       wave: at("wave"), push: at("push"), tint: at("tint"),
     };
 
@@ -296,7 +295,6 @@ export function AuraField({
       gl.uniform1f(uniforms.time, seconds);
       gl.uniform1f(uniforms.height, shown.height * (1 - 0.3 * now.hush));
       gl.uniform1f(uniforms.centre, active?.centre ?? 0.5);
-      gl.uniform1f(uniforms.everyone, active && !active.tint ? 1 : 0);
       gl.uniform1f(uniforms.hush, now.hush);
       gl.uniform1f(uniforms.surge, now.surge);
       gl.uniform1f(uniforms.wave, now.wave);

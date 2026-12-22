@@ -193,11 +193,6 @@
   overflow: visible;
 }
 
-:where(.theme-1) .fig-overdue .fig-art {
-  animation: bounce 900ms ease-in-out infinite;
-  animation-delay: var(--wait, 0ms);
-}
-
 :where(.theme-1) .fig-leaving .fig-hop {
   animation: hop-out 760ms ease-in var(--wait, 0ms) both;
 }
@@ -226,12 +221,6 @@
 :where(.theme-1) .fig-eyes,
 :where(.theme-1) .fig-mouth-open {
   fill: var(--ink);
-}
-
-:where(.theme-1) .fig-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: blink 6s linear var(--blink, 0s) infinite;
 }
 
 :where(.theme-1) .fig-cheeks {
@@ -307,16 +296,6 @@
   100% {
     opacity: 0;
     transform: translateY(-150%) rotate(18deg);
-  }
-}
-
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateY(3%) scale(1.04, 0.97);
-  }
-  50% {
-    transform: translateY(-9%);
   }
 }
 

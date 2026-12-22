@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useDancers } from "./dance";
 import { Flower, Sprout } from "./flower";
 import { useStill } from "./motion";
+import { tappedPerson } from "./tapped";
 
 // The pot is decoration that also counts: one character per person, one stud
 // per place. The numbers beside it carry the same facts for screen readers.
@@ -227,15 +228,19 @@ export function PotScene({
       })),
     ]);
   const count = people.length;
-  // Overdue families keep their own worried bounce, so it still stands out.
   const still = useStill();
-  const dancers = useDancers(
-    people.filter(({ family }) => !family.overdue && !family.leaving).map(({ key }) => key),
-    !flowers && !still,
-  );
+  const { dancers, dance } = useDancers(!flowers && !still);
 
   return (
-    <div className="pot-scene" aria-hidden="true">
+    // Only a bit of fun, so it stays hidden from screen readers and the keyboard.
+    <div
+      className="pot-scene"
+      aria-hidden="true"
+      onClick={(event) => {
+        const person = tappedPerson(event);
+        if (person) dance(person);
+      }}
+    >
       <svg className="pot-rim pot-rim-back" viewBox="0 0 400 50" preserveAspectRatio="none">
         <path className="pot-hole" d="M-10 10Q200-22 410 10Q200 50-10 10Z" />
       </svg>
@@ -255,10 +260,11 @@ export function PotScene({
             const seat = index - (count - 1) / 2;
             // The rim curves up towards the sides, so people there stand higher.
             const lift = ((2 * seat) / Math.max(count, 8)) ** 2;
-            const move = family.overdue || family.leaving ? undefined : dancers[key];
+            const move = family.leaving ? undefined : dancers[key];
             return (
               <span
                 key={key}
+                data-person={key}
                 className={`fig fig-${kind} ${family.leaving ? "fig-leaving" : ""} ${
                   family.overdue ? "fig-overdue" : ""
                 } ${move === undefined ? "" : `fig-dance dance-${move}`}`}
@@ -266,13 +272,12 @@ export function PotScene({
                   "--seat": seat,
                   "--lift": lift.toFixed(3),
                   "--wait": `${order * 90}ms`,
-                  "--blink": `${(index * 1.7) % 6}s`,
                 } as CSSProperties}
               >
                 <span className="fig-hop">
                   <Person
                     familyNumber={family.familyNumber}
-                    worried={family.overdue}
+                    worried={family.overdue && move === undefined}
                     move={move}
                     flowers={flowers}
                   />

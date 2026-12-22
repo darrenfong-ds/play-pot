@@ -28,7 +28,7 @@ test("stops the dances, the awakenings and the flames as well as the CSS", async
     ["app/pot-scene.tsx", "app/aura-scene.tsx", "app/aura-field.tsx", "app/globals.css"].map(read),
   );
   assert.match(pot, /!flowers && !still/);
-  assert.match(aura, /!still,/);
+  assert.match(aura, /useAwakening\(!still\)/);
   assert.match(aura, /still=\{still\}/);
   assert.match(field, /calm\.matches \|\| stillRef\.current/);
   assert.match(css, /\[data-motion="off"\] \*,/);
