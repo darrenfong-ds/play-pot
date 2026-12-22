@@ -19,6 +19,17 @@ function toPixels(value) {
   return Number(match[1]) * (match[2] === "rem" ? 16 : 1);
 }
 
+test("keeps ENTER off until staff set the adult and child counts", async () => {
+  const client = await readSource("app/play-pot-app.tsx");
+  assert.match(client, /\[customAdults, setCustomAdults\] = useState\(0\)/);
+  assert.match(client, /\[customChildren, setCustomChildren\] = useState\(0\)/);
+  // Both an entry and a full reset return the counts to 0.
+  assert.equal(client.match(/setCustomAdults\(0\)/g)?.length, 2);
+  assert.equal(client.match(/setCustomChildren\(0\)/g)?.length, 2);
+  assert.match(client, /countReady = customAdults >= 1 && customChildren >= 1/);
+  assert.match(client, /disabled=\{busy \|\| entryLocked \|\| !countReady \|\|/);
+});
+
 test("keeps earlier-day families out of NEXT DUE and shows long overdue times in hours", async () => {
   const core = await import(new URL("../app/play-pot-local.ts", import.meta.url));
   const time = await import(new URL("../app/time-format.ts", import.meta.url));

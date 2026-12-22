@@ -13,7 +13,7 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 - Each family starts with a 15-minute limit. Tapping a family's details opens `Edit`, where staff can adjust the limit one minute at a time. A count increase above 15 pax still needs confirmation.
 - Family numbers are allocated only on successful entry. They continue while an active or recent recovery record exists, then restart at #1 when the tracker is completely empty.
 - The entry button locks for 700 milliseconds after the first tap and shows `Added ✓` after a verified phone save. This prevents a rapid double tap without slowing the next family.
-- Adult and child counts are entered directly before admission. The visual identifier is optional.
+- Adult and child counts start at 0 for every family. `Enter` stays off until staff set at least 1 adult and 1 child, so an uncounted family cannot be recorded. The visual identifier is optional.
 - Visual identifiers should be short, neutral clothing or object descriptions. Do not record names, ethnicity, nationality, ticket numbers, photos, or dates of birth.
 - A compact `Next due` strip always points to the family whose timer reaches its limit first. It is an indicator only and never performs an automatic OUT.
 - Families are listed by due time: the family due next is at the bottom, directly above the `Enter` button, and newer families are higher up. Space above the list lets staff pull any family down into thumb reach, and each timer fills up as its time is used.
