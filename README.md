@@ -11,7 +11,7 @@ A mobile web app I built to replace manual session tracking at the Play Pot area
 </p>
 <img src="docs/screenshots/03-owner-dashboard.png" width="640" alt="Owner's view-only live dashboard showing each staff phone's families, headcount and timers" />
 
-<sub>Screenshots use made-up demo families. Each phone can switch between the two themes.</sub>
+<sub>Screenshots use made-up demo families. Each phone can switch between three themes.</sub>
 
 ## The problem
 
@@ -40,7 +40,7 @@ Play Pot runs timed sessions for families, with a normal capacity of 15 people a
 
 1. **Spotted the problem on shift:** staff were tracking Play Pot sessions manually.
 2. **Turned the operating rules into software:** 15 people normal, 20 maximum and 15-minute sessions are all enforced by the app and pinned by automated tests.
-3. **Piloted it with the front-line team** (August 2026), with staff using it on shift, and **iterated on their feedback**. For example, I moved the entry and next check-out buttons into thumb reach, rewrote the labels in plain staff wording, and added a Reset button for a clean slate. I later redesigned the look and added two themes, a bright blue pot and a dark aura, which each phone can switch between. Three alternative layouts were prototyped along the way (branches `proto/a`, `proto/b`, `proto/c`).
+3. **Piloted it with the front-line team** (August 2026), with staff using it on shift, and **iterated on their feedback**. For example, I moved the entry and next check-out buttons into thumb reach, rewrote the labels in plain staff wording, and added a Reset button for a clean slate. I later redesigned the look and added three themes, a bright blue pot, a dark aura and Peranakan flowers with larger small print, which each phone can switch between. Three alternative layouts were prototyped along the way (branches `proto/a`, `proto/b`, `proto/c`).
 4. **Reviewed it:** a written audit with the fix status of each finding is in [docs/audit-2026-09-23.md](docs/audit-2026-09-23.md).
 5. **Moved hosting** to a self-managed Cloudflare Workers deployment.
 
@@ -51,7 +51,7 @@ I defined the requirements and operating rules and gathered staff feedback. The 
 - **App:** React 19, TypeScript, vinext (a Next.js-style framework on Vite), and an installable web app (PWA).
 - **Data:** each phone keeps its own record in the browser, and syncing is best-effort, so a dropped connection doesn't stop staff from recording entries. An anonymous read-only copy syncs to **Cloudflare D1** (SQLite) for the owner's live view.
 - **Hosting and security:** Cloudflare Workers. Staff and owner sessions use signed (HMAC-SHA-256) cookies, and secrets live in Cloudflare, not in the code.
-- **Quality:** 43 automated tests (`node:test`) cover the capacity rules, timers, numbering, reset, the live view, shift safety, opening offline and the themes.
+- **Quality:** 44 automated tests (`node:test`) cover the capacity rules, timers, numbering, reset, the live view, shift safety, opening offline and the themes.
 
 ## Run it locally
 

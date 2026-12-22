@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Flower, Sprout } from "./flower";
 
 // The pot is decoration that also counts: one character per person, one stud
 // per place. The numbers beside it carry the same facts for screen readers.
@@ -71,17 +72,40 @@ function Figure({ familyNumber, worried = false }: { familyNumber: number; worri
   );
 }
 
+/** Theme 1 seats characters in the pot, Theme 3 flowers. */
+function Person({
+  familyNumber,
+  worried,
+  flowers,
+}: {
+  familyNumber: number;
+  worried?: boolean;
+  flowers?: boolean;
+}) {
+  return flowers ? (
+    <Flower familyNumber={familyNumber} />
+  ) : (
+    <Figure familyNumber={familyNumber} worried={worried} />
+  );
+}
+
 /** One small face, so a card can be matched to its characters in the pot. */
-export function FamilyFace({ familyNumber }: { familyNumber: number }) {
+export function FamilyFace({
+  familyNumber,
+  flowers,
+}: {
+  familyNumber: number;
+  flowers?: boolean;
+}) {
   return (
     <span className="family-face" aria-hidden="true">
-      <Figure familyNumber={familyNumber} />
+      <Person familyNumber={familyNumber} flowers={flowers} />
     </span>
   );
 }
 
 /** A family looking over the top edge of a confirmation sheet. */
-export function FamilyPeek({ family }: { family: PotFamily }) {
+export function FamilyPeek({ family, flowers }: { family: PotFamily; flowers?: boolean }) {
   const people = [
     ...Array.from({ length: family.adults }, () => "adult"),
     ...Array.from({ length: family.children }, () => "child"),
@@ -90,7 +114,7 @@ export function FamilyPeek({ family }: { family: PotFamily }) {
     <div className="family-peek" aria-hidden="true">
       {people.map((kind, index) => (
         <span key={index} className={`peek-${kind}`}>
-          <Figure familyNumber={family.familyNumber} />
+          <Person familyNumber={family.familyNumber} flowers={flowers} />
         </span>
       ))}
     </div>
@@ -101,11 +125,13 @@ export function PotScene({
   families,
   pax,
   normal = 15,
+  flowers = false,
 }: {
   families: PotFamily[];
   /** Lights one stud per person. Leave out where the pot is only a picture. */
   pax?: number;
   normal?: number;
+  flowers?: boolean;
 }) {
   const people = [...families]
     .sort((left, right) => left.familyNumber - right.familyNumber)
@@ -131,7 +157,9 @@ export function PotScene({
           "--size": count <= 5 ? 1 : count <= 11 ? 0.86 : 0.74,
         } as CSSProperties}
       >
-        {count === 0 ? (
+        {count === 0 && flowers ? (
+          <Sprout />
+        ) : count === 0 ? (
           <span className="pot-eyes"><i /><i /></span>
         ) : (
           people.map(({ family, kind, key, order }, index) => {
@@ -152,7 +180,11 @@ export function PotScene({
                 } as CSSProperties}
               >
                 <span className="fig-hop">
-                  <Figure familyNumber={family.familyNumber} worried={family.overdue} />
+                  <Person
+                    familyNumber={family.familyNumber}
+                    worried={family.overdue}
+                    flowers={flowers}
+                  />
                 </span>
               </span>
             );

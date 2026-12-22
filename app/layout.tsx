@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
 import "./theme-1.css";
+import "./theme-3.css";
 import { THEME_BOOT } from "./theme-key";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -52,7 +53,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#07050e",
+  themeColor: "#121b45",
 };
 
 export default function RootLayout({

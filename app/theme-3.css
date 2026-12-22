@@ -1,0 +1,331 @@
+/*
+ * Theme 3: Peranakan. A porcelain pot of flowers on jade and rose tiles, with
+ * larger small print. It wears Theme 1's class too, so this file only recolours
+ * and redraws; the layout stays the same in every theme.
+ */
+:root:where(.theme-3) {
+  --page: #0f6e66;
+  --page-deep: #0a544e;
+  --surface: #fffdf8;
+  --surface-soft: #e6f3ee;
+  --ink: #4a1730;
+  --muted: #6b4a58;
+  --line: #ecd5cf;
+  --field-line: #a27a87;
+  --sky-safe: #fddde3;
+  --sky-over: #ffc845;
+  --sky-full: #ff9185;
+  --aqua: #a8ecd9;
+  --aqua-deep: #0e7f73;
+  --teal: #0a5f57;
+  --teal-fill: #0b6b61;
+  --due-time: #4a1730;
+  --green-soft: #dff3ec;
+  --overlay: rgba(48, 12, 30, 0.72);
+  /* One glazed tile: a ringed eight-petal flower, with a quarter flower in each corner. */
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.4'%3E%3Cpath d='M0 0H56V56H0Z' stroke-width='1'/%3E%3Ccircle cx='28' cy='28' r='17'/%3E%3Cpath d='M0 16A16 16 0 0 0 16 0M40 0A16 16 0 0 0 56 16M56 40A16 16 0 0 0 40 56M16 56A16 16 0 0 0 0 40'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Cpath d='M28 28C23 23 24 16 28 13C32 16 33 23 28 28Z'/%3E%3Cpath d='M28 28C23 23 24 16 28 13C32 16 33 23 28 28Z' transform='rotate(45 28 28)'/%3E%3Cpath d='M28 28C23 23 24 16 28 13C32 16 33 23 28 28Z' transform='rotate(90 28 28)'/%3E%3Cpath d='M28 28C23 23 24 16 28 13C32 16 33 23 28 28Z' transform='rotate(135 28 28)'/%3E%3Cpath d='M28 28C23 23 24 16 28 13C32 16 33 23 28 28Z' transform='rotate(180 28 28)'/%3E%3Cpath d='M28 28C23 23 24 16 28 13C32 16 33 23 28 28Z' transform='rotate(225 28 28)'/%3E%3Cpath d='M28 28C23 23 24 16 28 13C32 16 33 23 28 28Z' transform='rotate(270 28 28)'/%3E%3Cpath d='M28 28C23 23 24 16 28 13C32 16 33 23 28 28Z' transform='rotate(315 28 28)'/%3E%3Cpath d='M0 0H9Q8 8 0 9ZM56 0V9Q48 8 47 0ZM56 56H47Q48 48 56 47ZM0 56V47Q8 48 9 56Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:where(.theme-3) body {
+  background: linear-gradient(rgba(15, 110, 102, 0.9), rgba(15, 110, 102, 0.9)), var(--tile), var(--page);
+}
+
+/* ---------- The porcelain pot ---------- */
+
+/* Rose tiles on the wall behind the flowers, reaching up behind the count. */
+:where(.theme-3) .pot-scene::before {
+  inset: -5rem 0 0;
+  width: auto;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: var(--tile) center bottom;
+  opacity: 0.55;
+  transform: none;
+}
+
+:where(.theme-3) .pot-hole {
+  fill: #6b3a2c;
+}
+
+:where(.theme-3) .pot-lip {
+  fill: #fffdf8;
+  stroke: var(--aqua-deep);
+}
+
+:where(.theme-3) .pot-shine {
+  stroke: #f2a9bb;
+}
+
+/* A rim of beads, like beadwork on a slipper: one bead per person. */
+:where(.theme-3) .pot-studs i {
+  border-color: #d997a9;
+  background: #fbe3e8;
+}
+
+:where(.theme-3) .pot-studs .stud-on {
+  border-color: #8e1648;
+  background: #c92b67;
+}
+
+:where(.theme-3) .pot-studs .stud-extra {
+  border-color: #a36200;
+}
+
+:where(.theme-3) .pot-studs .stud-extra.stud-on {
+  background: var(--amber);
+}
+
+/* ---------- The flowers ---------- */
+
+:where(.theme-3) .fig {
+  --tall: calc(min(100cqh, 10rem) * min(1, var(--size) * 1.1));
+}
+
+:where(.theme-3) .fig-hop {
+  transform-origin: 50% 100%;
+  animation: bloom-in 900ms cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--wait, 0ms) both;
+}
+
+:where(.theme-3) .fig-leaving .fig-hop {
+  animation: bloom-out 760ms ease-in var(--wait, 0ms) both;
+}
+
+:where(.theme-3) .fig-overdue .fig-art {
+  animation: none;
+}
+
+:where(.theme-3) .bloom,
+:where(.theme-3) .bloom-soft,
+:where(.theme-3) .bloom-deep {
+  stroke: var(--edge);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+:where(.theme-3) .bloom {
+  fill: var(--petal);
+}
+
+:where(.theme-3) .bloom-soft {
+  fill: var(--pale);
+}
+
+:where(.theme-3) .bloom-deep {
+  fill: var(--deep);
+}
+
+:where(.theme-3) .bloom-vein {
+  fill: none;
+  stroke: var(--deep);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+:where(.theme-3) .bloom-stamen {
+  fill: none;
+  stroke: #ffe08a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+:where(.theme-3) .bloom-heart {
+  fill: #ffd257;
+  stroke: #b0720c;
+  stroke-width: 0.7;
+}
+
+:where(.theme-3) .bloom-stem {
+  fill: none;
+  stroke: #2c7d4f;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+:where(.theme-3) .bloom-leaf {
+  fill: #46a56c;
+  stroke: #1f6540;
+  stroke-width: 1.2;
+}
+
+:where(.theme-3) .bloom-tone-0 {
+  --petal: #f27ba2;
+  --pale: #ffc4d4;
+  --deep: #d8477c;
+  --edge: #9c2255;
+}
+
+:where(.theme-3) .bloom-tone-1 {
+  --petal: #b678d9;
+  --pale: #dfbdf0;
+  --deep: #7d3aa8;
+  --edge: #5b2480;
+}
+
+:where(.theme-3) .bloom-tone-2 {
+  --petal: #f0525a;
+  --pale: #ffb3a8;
+  --deep: #b81f38;
+  --edge: #8a1229;
+}
+
+:where(.theme-3) .bloom-tone-3 {
+  --petal: #ffd98a;
+  --pale: #ffffff;
+  --deep: #f3b9c6;
+  --edge: #a8788a;
+}
+
+:where(.theme-3) .bloom-tone-4 {
+  --petal: #5b8fe0;
+  --pale: #bcd6fb;
+  --deep: #2f5cb5;
+  --edge: #1f3f86;
+}
+
+/* Overdue flowers turn amber, on the card too, and droop in the pot. */
+:where(.theme-3) .family-card-due .fig-art,
+:where(.theme-3) .fig-overdue .fig-art {
+  --petal: #ffc02e;
+  --pale: #ffe3a0;
+  --deep: #d98a00;
+  --edge: #8a5200;
+}
+
+:where(.theme-3) .fig-overdue .bloom-head {
+  transform-box: view-box;
+  transform-origin: 30px 46px;
+  animation: droop 2.6s ease-in-out infinite;
+}
+
+:where(.theme-3) .pot-sprout {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  width: 3.2rem;
+  transform: translateX(-50%);
+}
+
+@keyframes bloom-in {
+  from {
+    opacity: 0;
+    transform: translateY(60%) scale(0.3);
+  }
+  55% {
+    opacity: 1;
+  }
+}
+
+@keyframes bloom-out {
+  to {
+    opacity: 0;
+    transform: translateY(-40%) rotate(14deg) scale(0.7);
+  }
+}
+
+@keyframes droop {
+  0%,
+  100% {
+    transform: rotate(20deg);
+  }
+  50% {
+    transform: rotate(28deg);
+  }
+}
+
+/* ---------- Cards and buttons ---------- */
+
+/* Fine rose edges in place of the cartoon outlines. */
+:where(.theme-3) .family-card,
+:where(.theme-3) .admin-device-card {
+  border-color: #e3b3bf;
+  box-shadow: 0 3px 0 #0a544e;
+}
+
+:where(.theme-3) .family-card-due {
+  border-color: var(--amber-strong);
+}
+
+:where(.theme-3) .family-face {
+  border-bottom-color: var(--aqua-deep);
+}
+
+:where(.theme-3) .commit-family-button {
+  background: var(--teal-fill);
+  box-shadow: var(--press) #06433d;
+  color: #fff;
+}
+
+:where(.theme-3) .commit-overflow {
+  background: var(--amber);
+  box-shadow: var(--press) var(--amber-strong);
+  color: var(--ink);
+}
+
+:where(.theme-3) .commit-blocked {
+  background: var(--coral-fill);
+  box-shadow: var(--press) var(--coral-dark);
+  color: #fff;
+}
+
+:where(.theme-3) .commit-recorded {
+  background: var(--teal-fill);
+  box-shadow: none;
+  color: #fff;
+}
+
+:where(.theme-3) .entry-dock {
+  box-shadow: 0 -4px 0 #f2a9bb;
+}
+
+:where(.theme-3) .guest-form > button:disabled,
+:where(.theme-3) .admin-login-card button:disabled {
+  background: #7db9b0;
+}
+
+/* ---------- Larger small print ---------- */
+
+@media (min-width: 350px) {
+  :where(.theme-3) .capacity-detail span,
+  :where(.theme-3) .recent-out-section summary small,
+  :where(.theme-3) .recent-out-main span,
+  :where(.theme-3) .recent-out-times,
+  :where(.theme-3) .guest-card small,
+  :where(.theme-3) .count-stepper-value small,
+  :where(.theme-3) .field-label {
+    font-size: 0.95rem;
+  }
+
+  :where(.theme-3) .capacity-detail span:first-child {
+    font-size: 1.1rem;
+  }
+
+  :where(.theme-3) .spaces-card span {
+    font-size: 0.88rem;
+  }
+
+  :where(.theme-3) .timer-pill span {
+    font-size: 0.82rem;
+  }
+
+  :where(.theme-3) .reset-label {
+    font-size: 0.8rem;
+  }
+
+  :where(.theme-3) .family-pax {
+    font-size: 0.94rem;
+  }
+
+  :where(.theme-3) .family-times {
+    font-size: 0.97rem;
+  }
+
+  :where(.theme-3) .next-due > span:first-child,
+  :where(.theme-3) .next-due > em,
+  :where(.theme-3) .dock-lane-idle {
+    font-size: 0.98rem;
+  }
+
+  :where(.theme-3) .next-due strong {
+    font-size: 1.05rem;
+  }
+}

@@ -3,21 +3,23 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { AuraScene, FamilyMark, FamilyStand } from "./aura-scene";
 import { FamilyFace, FamilyPeek, PotScene } from "./pot-scene";
-import { THEME_CLASS, THEME_KEY } from "./theme-key";
+import { asTheme, THEME_CLASSES, THEME_KEY, type Theme } from "./theme-key";
 
-// Theme 1 is the big blue pot, Theme 2 the aura. The choice belongs to this
-// phone. A class on <html> carries it, set before the first paint in layout.tsx.
-type Theme = "1" | "2";
+// Theme 1 is the big blue pot, Theme 2 the aura, Theme 3 the Peranakan flowers.
+// The choice belongs to this phone. Classes on <html> carry it, set before the
+// first paint in layout.tsx.
+const THEMES = Object.keys(THEME_CLASSES) as Theme[];
 
-const BROWSER_BAR: Record<Theme, string> = { "1": "#121b45", "2": "#07050e" };
+const BROWSER_BAR: Record<Theme, string> = { "1": "#121b45", "2": "#07050e", "3": "#4a1730" };
 const listeners = new Set<() => void>();
 
 function currentTheme(): Theme {
-  return document.documentElement.classList.contains(THEME_CLASS) ? "1" : "2";
+  const classes = document.documentElement.classList;
+  return classes.contains("theme-3") ? "3" : classes.contains("theme-1") ? "1" : "2";
 }
 
 function show(theme: Theme) {
-  document.documentElement.classList.toggle(THEME_CLASS, theme === "1");
+  document.documentElement.className = THEME_CLASSES[theme];
   listeners.forEach((listener) => listener());
 }
 
@@ -33,7 +35,7 @@ function choose(theme: Theme) {
 function subscribe(listener: () => void) {
   // Keeps a second open tab on the same phone in step.
   const follow = (event: StorageEvent) => {
-    if (event.key === THEME_KEY) show(event.newValue === "1" ? "1" : "2");
+    if (event.key === THEME_KEY) show(asTheme(event.newValue));
   };
   listeners.add(listener);
   window.addEventListener("storage", follow);
@@ -44,7 +46,7 @@ function subscribe(listener: () => void) {
 }
 
 function useTheme() {
-  return useSyncExternalStore<Theme>(subscribe, currentTheme, () => "2");
+  return useSyncExternalStore<Theme>(subscribe, currentTheme, () => "1");
 }
 
 export function ThemeSwitch() {
@@ -57,14 +59,16 @@ export function ThemeSwitch() {
 
   return (
     <div className="theme-switch" role="group" aria-label="Theme">
-      {(["1", "2"] as const).map((option) => (
+      <span aria-hidden="true">Theme</span>
+      {THEMES.map((option) => (
         <button
           key={option}
           type="button"
+          aria-label={`Theme ${option}`}
           aria-pressed={theme === option}
           onClick={() => choose(option)}
         >
-          Theme {option}
+          {option}
         </button>
       ))}
     </div>
@@ -74,23 +78,35 @@ export function ThemeSwitch() {
 export type SceneFamily = Parameters<typeof AuraScene>[0]["families"][number];
 
 export function Scene(props: Parameters<typeof AuraScene>[0]) {
-  return useTheme() === "1" ? (
-    <PotScene families={props.families} pax={props.pax} normal={props.normal} />
-  ) : (
+  const theme = useTheme();
+  return theme === "2" ? (
     <AuraScene {...props} />
+  ) : (
+    <PotScene
+      families={props.families}
+      pax={props.pax}
+      normal={props.normal}
+      flowers={theme === "3"}
+    />
   );
 }
 
 /** One small figure, so a card can be matched to its people in the scene. */
 export function FamilyBadge({ familyNumber }: { familyNumber: number }) {
-  return useTheme() === "1" ? (
-    <FamilyFace familyNumber={familyNumber} />
-  ) : (
+  const theme = useTheme();
+  return theme === "2" ? (
     <FamilyMark familyNumber={familyNumber} />
+  ) : (
+    <FamilyFace familyNumber={familyNumber} flowers={theme === "3"} />
   );
 }
 
 /** The family shown above a confirmation sheet. */
 export function FamilyArt({ family }: { family: SceneFamily }) {
-  return useTheme() === "1" ? <FamilyPeek family={family} /> : <FamilyStand family={family} />;
+  const theme = useTheme();
+  return theme === "2" ? (
+    <FamilyStand family={family} />
+  ) : (
+    <FamilyPeek family={family} flowers={theme === "3"} />
+  );
 }
