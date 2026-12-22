@@ -15,7 +15,7 @@ A mobile web app I built to replace manual session tracking at the Play Pot area
   <img src="docs/screenshots/03-owner-dashboard.png" width="500" alt="Owner's view-only live dashboard showing each staff phone's families, headcount and timers" />
 </p>
 
-<sub>Screenshots use made-up demo families. Each phone can switch between three themes: Jolly, Quiet and Breezy.</sub>
+<sub>Screenshots use made-up demo families. Each phone can switch between three themes: Jolly, Quiet and Breezy. The pause button turns the animations off.</sub>
 
 ## The problem
 
