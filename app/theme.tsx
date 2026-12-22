@@ -9,6 +9,7 @@ import { asTheme, THEME_CLASSES, THEME_KEY, type Theme } from "./theme-key";
 // The choice belongs to this phone. Classes on <html> carry it, set before the
 // first paint in layout.tsx.
 const THEMES = Object.keys(THEME_CLASSES) as Theme[];
+const NAMES: Record<Theme, string> = { "1": "Jolly", "2": "Quiet", "3": "Breezy" };
 
 const BROWSER_BAR: Record<Theme, string> = { "1": "#121b45", "2": "#07050e", "3": "#4a1730" };
 const listeners = new Set<() => void>();
@@ -59,16 +60,14 @@ export function ThemeSwitch() {
 
   return (
     <div className="theme-switch" role="group" aria-label="Theme">
-      <span aria-hidden="true">Theme</span>
       {THEMES.map((option) => (
         <button
           key={option}
           type="button"
-          aria-label={`Theme ${option}`}
           aria-pressed={theme === option}
           onClick={() => choose(option)}
         >
-          {option}
+          {NAMES[option]}
         </button>
       ))}
     </div>

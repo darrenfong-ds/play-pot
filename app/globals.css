@@ -819,18 +819,9 @@ input::placeholder {
   padding: 0.15rem;
 }
 
-.theme-switch span {
-  align-self: center;
-  padding: 0 0.3rem 0 0.7rem;
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
 .theme-switch button {
-  min-width: 2.75rem;
   min-height: 2.5rem;
-  padding: 0;
+  padding: 0 0.9rem;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -850,8 +841,8 @@ input::placeholder {
 }
 
 .section-heading .theme-switch button {
-  min-width: 2.5rem;
   min-height: 2.25rem;
+  padding: 0 0.65rem;
 }
 
 /* ---------- The list ---------- */
@@ -2498,9 +2489,14 @@ input::placeholder {
   }
 }
 
-/* The narrowest phones have no room for the word beside the three numbers. */
+/* The narrowest phones only just fit the three names beside the heading. */
 @media (max-width: 349px) {
-  .section-heading .theme-switch span {
-    display: none;
+  .section-heading .theme-switch {
+    gap: 0;
+  }
+
+  .section-heading .theme-switch button {
+    padding: 0 0.45rem;
+    font-size: 0.78rem;
   }
 }

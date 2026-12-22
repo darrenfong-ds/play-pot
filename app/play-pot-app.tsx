@@ -1262,12 +1262,12 @@ export default function PlayPotApp() {
     const saved = commitState(createInitialState(Date.now(), crypto.randomUUID()), {
       mirrorToBackup: true,
     });
-    setNotice({
-      tone: saved ? "success" : "error",
-      message: saved
-        ? "All clear · Play Pot is reset and numbering starts at #1"
-        : "Reset not saved: this phone could not save it. Try again.",
-    });
+    // The empty screen already shows that a reset worked.
+    setNotice(
+      saved
+        ? null
+        : { tone: "error", message: "Reset not saved: this phone could not save it. Try again." },
+    );
     if (saved) {
       setCustomAdults(1);
       setCustomChildren(1);
