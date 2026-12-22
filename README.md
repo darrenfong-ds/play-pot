@@ -3,13 +3,15 @@
 A mobile web app I built to replace manual session tracking at the Play Pot area of **Children's Museum Singapore**, where I work on the front line. It has been piloted by the front-line team on shift since **August 2026**.
 
 <p>
-  <img src="docs/screenshots/01-inside-now.png" width="260" alt="Staff phone: 12 of 15 people inside, family timers sorted by due time, one family 2 minutes over highlighted in amber" />
+  <img src="docs/screenshots/01-inside-now.png" width="240" alt="Staff phone in the dark aura theme: 12 of 15 people inside, family timers sorted by due time, one family 2 minutes over highlighted in amber" />
   &nbsp;
-  <img src="docs/screenshots/02-over-capacity-confirm.png" width="260" alt="Entry above the normal capacity of 15 asks for a second confirmation" />
+  <img src="docs/screenshots/01-inside-now-theme-1.png" width="240" alt="The same screen in the bright blue pot theme" />
+  &nbsp;
+  <img src="docs/screenshots/02-over-capacity-confirm.png" width="240" alt="Entry above the normal capacity of 15 asks for a second confirmation" />
 </p>
 <img src="docs/screenshots/03-owner-dashboard.png" width="640" alt="Owner's view-only live dashboard showing each staff phone's families, headcount and timers" />
 
-<sub>Screenshots use made-up demo families.</sub>
+<sub>Screenshots use made-up demo families. Each phone can switch between the two themes.</sub>
 
 ## The problem
 
