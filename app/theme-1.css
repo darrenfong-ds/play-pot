@@ -821,17 +821,18 @@
   font-weight: 750;
 }
 
-:where(.theme-1) .family-face {
-  position: absolute;
-  top: 0.05rem;
-  left: 0;
-  width: 1.6rem;
-  height: 2.05rem;
-  overflow: hidden;
+:where(.theme-1) .family-details {
+  --figure: 1.55rem;
+  --step: 0.8;
+  --tall: 1.32;
+  --sunk: -0.24;
+}
+
+:where(.theme-1) .family-group {
   border-bottom: 2.5px solid var(--ink);
 }
 
-:where(.theme-1) .family-face .fig-arm {
+:where(.theme-1) .family-group .fig-arm {
   display: none;
 }
 

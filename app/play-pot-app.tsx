@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { playClearOut } from "./clear-out";
 import { ConfirmDialog } from "./confirm-dialog";
 import { confirmationArmed } from "./confirmation-guard";
-import { FamilyArt, FamilyBadge, Scene, ThemeSwitch, type SceneFamily } from "./theme";
+import { FamilyArt, FamilyGroup, Scene, ThemeSwitch, type SceneFamily } from "./theme";
 import {
   addLocalFamily,
   CAPACITY,
@@ -92,7 +92,7 @@ const WELCOME_FAMILIES: SceneFamily[] = [
 ];
 // Descriptions longer than this may need a second line on a card.
 const LONG_VISUAL = 16;
-const VISUAL_PLACEHOLDER = "Clothing/items only";
+const VISUAL_PLACEHOLDER = "Add description";
 
 function familyLabel(family: Family) {
   return `#${family.familyNumber}`;
@@ -427,14 +427,19 @@ function ActiveFamilyCard({
         disabled={disabled}
         onSave={onEdit}
         summary={
-          <span className="family-details">
+          <span
+            className="family-details"
+            style={
+              { "--adults": family.adults, "--children": family.children } as React.CSSProperties
+            }
+          >
             <span className={`visual-note ${family.visual ? "" : "visual-missing"} ${
               family.visual.length > LONG_VISUAL ? "visual-long" : ""
             }`}>
               {family.visual || "No description yet"}
             </span>
             <span className="family-id-line">
-              <FamilyBadge familyNumber={family.familyNumber} />
+              <FamilyGroup family={family} />
               <span className="family-id family-id-full">
                 {familyLabel(family)} · {familyPax(family)} people
               </span>

@@ -60,7 +60,7 @@ function Charge({ familyNumber }: { familyNumber: number }) {
   );
 }
 
-function Silhouette({ familyNumber, awake = false }: { familyNumber: number; awake?: boolean }) {
+export function Silhouette({ familyNumber, awake = false }: { familyNumber: number; awake?: boolean }) {
   const index = Math.max(0, familyNumber - 1);
   const outline = FIGURE + HAIR[index % HAIR.length];
   return (
@@ -91,15 +91,6 @@ function Silhouette({ familyNumber, awake = false }: { familyNumber: number; awa
         </g>
       ) : null}
     </svg>
-  );
-}
-
-/** One small emblem, so a card can be matched to its people in the scene. */
-export function FamilyMark({ familyNumber }: { familyNumber: number }) {
-  return (
-    <span className="family-mark" aria-hidden="true">
-      <Silhouette familyNumber={familyNumber} />
-    </span>
   );
 }
 

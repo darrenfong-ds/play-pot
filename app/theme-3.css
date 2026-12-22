@@ -263,7 +263,7 @@
   border-color: var(--amber-strong);
 }
 
-:where(.theme-3) .family-face {
+:where(.theme-3) .family-group {
   border-bottom-color: var(--aqua-deep);
 }
 

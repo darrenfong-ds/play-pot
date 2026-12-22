@@ -47,11 +47,11 @@ test("flags a family from an earlier Singapore day without changing its record",
   assert.doesNotMatch(localCore, /isFromEarlierDay|time-format/);
 });
 
-test("uses the clothing-or-items placeholder on every visual field", async () => {
+test("uses the same description placeholder on every visual field", async () => {
   const client = await readSource("app/play-pot-app.tsx");
   assert.match(
     client,
-    /const VISUAL_PLACEHOLDER = "Clothing\/items only";/,
+    /const VISUAL_PLACEHOLDER = "Add description";/,
   );
   assert.equal(client.match(/placeholder=\{VISUAL_PLACEHOLDER\}/g)?.length, 2);
   assert.doesNotMatch(client, /placeholder="/);

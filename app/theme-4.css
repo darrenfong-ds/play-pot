@@ -458,7 +458,7 @@
 /* ---------- Cards and buttons ---------- */
 
 /* The whole creature shows on the card, so it needs no edge to stand behind. */
-:where(.theme-4) .family-face {
+:where(.theme-4) .family-group {
   border-bottom: 0;
 }
 

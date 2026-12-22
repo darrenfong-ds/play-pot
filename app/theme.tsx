@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { AuraScene, FamilyMark, FamilyStand } from "./aura-scene";
+import { AuraScene, FamilyStand, Silhouette } from "./aura-scene";
 import { setStill, useStill } from "./motion";
-import { FamilyFace, FamilyPeek, PotScene, type Cast } from "./pot-scene";
+import { FamilyPeek, Person, PotScene, type Cast } from "./pot-scene";
 import { asTheme, THEME_CLASSES, THEME_KEY, type Theme } from "./theme-key";
 
 // Theme 1 is the big blue pot, Theme 2 the aura, Theme 3 the Peranakan flowers,
@@ -120,13 +120,25 @@ export function Scene(props: Parameters<typeof AuraScene>[0]) {
   );
 }
 
-/** One small figure, so a card can be matched to its people in the scene. */
-export function FamilyBadge({ familyNumber }: { familyNumber: number }) {
+/** Everyone in the family, adults taller than children, so a card can be matched to the scene. */
+export function FamilyGroup({ family }: { family: SceneFamily }) {
   const theme = useTheme();
-  return theme === "2" ? (
-    <FamilyMark familyNumber={familyNumber} />
-  ) : (
-    <FamilyFace familyNumber={familyNumber} cast={CASTS[theme]} />
+  const people = [
+    ...Array.from({ length: family.adults }, () => "adult"),
+    ...Array.from({ length: family.children }, () => "child"),
+  ];
+  return (
+    <span className="family-group" aria-hidden="true">
+      {people.map((kind, index) => (
+        <span key={index} className={`member member-${kind}`}>
+          {theme === "2" ? (
+            <Silhouette familyNumber={family.familyNumber} />
+          ) : (
+            <Person familyNumber={family.familyNumber} cast={CASTS[theme]} />
+          )}
+        </span>
+      ))}
+    </span>
   );
 }
 

@@ -1067,17 +1067,53 @@ input::placeholder {
   position: relative;
   display: block;
   min-height: 2.2rem;
-  padding-left: 1.95rem;
+  padding-left: calc(var(--group) + 0.35rem);
   line-height: 1.2;
 }
 
-.family-mark {
+/*
+ * One figure per person. --who is an adult's width; --step is how much of it shows
+ * before the next person. Big families stand closer together to stay within --berth,
+ * so the words beside them keep their place.
+ */
+.family-details,
+.visual-long + .family-id-line {
+  --who: calc(var(--figure, 1.75rem) * var(--scale, 1));
+  --group: min(
+    var(--berth, clamp(1.9rem, 100vw - 20.4rem, 5rem)),
+    var(--who) * ((var(--adults) + var(--children) * 0.66) * var(--step, 0.72) + (1 - var(--step, 0.72)) * 0.66)
+  );
+}
+
+.family-group {
   position: absolute;
-  top: 0;
-  left: -0.35rem;
-  width: 2.15rem;
-  height: 2.15rem;
+  top: 0.05rem;
+  left: 0;
+  width: var(--group);
+  height: calc(var(--who) * var(--tall, 1.02));
+  display: flex;
+  align-items: flex-end;
   overflow: hidden;
+}
+
+.member {
+  --size: var(--who);
+  min-width: 0;
+  flex: 0 1 calc(var(--size) * var(--step, 0.72));
+}
+
+.member-child {
+  --size: calc(var(--who) * 0.66);
+}
+
+.member:last-child {
+  flex: none;
+  width: var(--size);
+}
+
+.family-group .member > svg {
+  width: var(--size);
+  margin-bottom: calc(var(--size) * var(--sunk, 0));
 }
 
 .family-card-due .shade {
@@ -1231,16 +1267,14 @@ input::placeholder {
 
 @container (min-height: 4.851rem) {
   .visual-long + .family-id-line {
+    --scale: 0.62;
+    --berth: clamp(1.1rem, 100vw - 21rem, 2.6rem);
     min-height: 0;
-    padding-left: 1.45rem;
     white-space: nowrap;
   }
 
   .family-card .visual-long + .family-id-line > [aria-hidden] {
     top: -0.1rem;
-    left: 0;
-    width: 1.1rem;
-    height: 1.35rem;
   }
 
   .visual-long + .family-id-line .family-pax {
@@ -1270,9 +1304,10 @@ input::placeholder {
 
   /* The badge moves beside all the lines. */
   .family-card .family-details {
+    --berth: clamp(1.8rem, 100vw - 21rem, 2.1rem);
     position: relative;
     gap: 0;
-    padding-left: 2.1rem;
+    padding-left: calc(var(--group) + 0.35rem);
   }
 
   .family-card .family-details .family-id-line {
@@ -1287,12 +1322,7 @@ input::placeholder {
   .family-card .family-details .family-id-line > [aria-hidden] {
     top: 50%;
     left: 0;
-    display: block;
     transform: translateY(-50%);
-  }
-
-  .family-card .family-details .family-id-line > .family-mark {
-    left: -0.35rem;
   }
 
   .family-card .family-pax {
@@ -1337,6 +1367,7 @@ input::placeholder {
   }
 
   .family-card .family-details {
+    --scale: 0.82;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-content: center;

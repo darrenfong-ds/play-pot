@@ -158,7 +158,7 @@ function Figure({
   );
 }
 
-function Person({
+export function Person({
   familyNumber,
   worried,
   move,
@@ -174,21 +174,6 @@ function Person({
     <Flower familyNumber={familyNumber} />
   ) : (
     <Figure familyNumber={familyNumber} worried={worried} move={move} />
-  );
-}
-
-/** One small face, so a card can be matched to its characters in the pot. */
-export function FamilyFace({
-  familyNumber,
-  cast,
-}: {
-  familyNumber: number;
-  cast?: Cast;
-}) {
-  return (
-    <span className="family-face" aria-hidden="true">
-      <Person familyNumber={familyNumber} cast={cast} />
-    </span>
   );
 }
 
