@@ -15,7 +15,7 @@ test("plays the Reset animation only after the empty record is saved", async () 
 test("the Reset animation never blocks a tap and stays off when animations are off", async () => {
   const [code, css] = await Promise.all(["app/clear-out.tsx", "app/clear-out.css"].map(read));
   const play = code.slice(code.indexOf("export function playClearOut()"));
-  assert.match(play, /dataset\.motion === "off" \|\| wantsLessMotion\(\)\) return;/);
+  assert.match(play, /if \(wantsLessMotion\(\)\) return;/);
   assert.match(play, /layer\.inert = true;/);
   assert.match(play, /window\.setTimeout\(\(\) => layer\.remove\(\)/);
   const layer = css.match(/\n\.clear-out \{([^}]*)\}/)[1];

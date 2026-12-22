@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { useDancers } from "./dance";
 import { Flower, Sprout } from "./flower";
-import { useStill } from "./motion";
 import { Bubbles, SeaCreature, Starfish } from "./sea-life";
 import { tappedPerson } from "./tapped";
 
@@ -217,10 +216,9 @@ export function PotScene({
       })),
     ]);
   const count = people.length;
-  const still = useStill();
   // The flowers sway by themselves and do nothing when tapped.
   const flowers = cast === "flowers";
-  const { dancers, dance } = useDancers(!flowers && !still);
+  const { dancers, dance } = useDancers(!flowers);
 
   return (
     // Only a bit of fun, so it stays hidden from screen readers and the keyboard.

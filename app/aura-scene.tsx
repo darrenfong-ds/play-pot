@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { AuraField, type AuraMood } from "./aura-field";
 import { AWAKENING_MS, useAwakening } from "./awakening";
-import { useStill } from "./motion";
 import { tappedPerson } from "./tapped";
 
 // The scene is decoration that also counts: one silhouette per person, one bar
@@ -134,8 +133,7 @@ export function AuraScene({
       })),
     ]);
   const count = people.length;
-  const still = useStill();
-  const { awakening, awaken } = useAwakening(!still);
+  const { awakening, awaken } = useAwakening(true);
   // Someone who has just left takes the awakening with them.
   const middle = people.findIndex(
     ({ family, key }) => key === awakening?.person && !family.leaving,
@@ -156,7 +154,6 @@ export function AuraScene({
         mood={mood}
         fill={(pax ?? Math.max(count, 8)) / PLACES}
         resting={count === 0}
-        still={still}
         surge={active && {
           turn: active.turn,
           length: AWAKENING_MS,

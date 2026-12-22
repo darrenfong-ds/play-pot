@@ -201,27 +201,16 @@ export function AuraField({
   fill,
   resting = false,
   surge = null,
-  still = false,
 }: {
   mood?: AuraMood;
   fill: number;
   resting?: boolean;
   surge?: Surge | null;
-  /** Shows one still frame of the flames. */
-  still?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const targetRef = useRef<Aura>(auraFor(mood, fill, resting));
   const surgeRef = useRef<(Surge & { from: number; centre: number }) | null>(null);
-  const stillRef = useRef(still);
   const wakeRef = useRef<() => void>(() => undefined);
-
-  useEffect(() => {
-    stillRef.current = still;
-    // Never freeze half-way through an awakening.
-    if (still) surgeRef.current = null;
-    wakeRef.current();
-  }, [still]);
 
   useEffect(() => {
     targetRef.current = auraFor(mood, fill, resting);
@@ -325,7 +314,7 @@ export function AuraField({
     const start = () => {
       window.cancelAnimationFrame(frame);
       if (document.hidden) return;
-      if (calm.matches || stillRef.current) {
+      if (calm.matches) {
         shown = targetRef.current;
         draw();
       } else frame = window.requestAnimationFrame(tick);

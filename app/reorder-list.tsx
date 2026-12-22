@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { wantsLessMotion } from "./tapped";
 
 const HOLD_MILLISECONDS = 420;
 // A finger that moves further than this before the hold is up is scrolling.
@@ -142,7 +143,7 @@ export function ReorderList({
           { transform: "none" },
         ],
         {
-          duration: document.documentElement.dataset.motion === "off" ? 0 : 170,
+          duration: wantsLessMotion() ? 0 : 170,
           easing: "ease-out",
         },
       );

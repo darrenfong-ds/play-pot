@@ -2,7 +2,6 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { AuraScene, FamilyStand, Silhouette } from "./aura-scene";
-import { setStill, useStill } from "./motion";
 import { FamilyPeek, Person, PotScene, type Cast } from "./pot-scene";
 import { asTheme, THEME_CLASSES, THEME_KEY, type Theme } from "./theme-key";
 
@@ -60,25 +59,6 @@ function useTheme() {
   return useSyncExternalStore<Theme>(subscribe, currentTheme, () => "1");
 }
 
-/** Two bars to stop the animations, a triangle to start them again. */
-function MotionButton() {
-  const still = useStill();
-  const label = still ? "Turn animations on" : "Turn animations off";
-  return (
-    <button
-      type="button"
-      className="motion-button"
-      aria-label={label}
-      title={label}
-      onClick={() => setStill(!still)}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d={still ? "M8 5.5v13l10.5-6.5Z" : "M8.5 6v12M15.5 6v12"} />
-      </svg>
-    </button>
-  );
-}
-
 export function ThemeSwitch() {
   const theme = useTheme();
   useEffect(() => {
@@ -88,7 +68,7 @@ export function ThemeSwitch() {
   }, [theme]);
 
   return (
-    <div className="theme-switch" role="group" aria-label="Theme and animations">
+    <div className="theme-switch" role="group" aria-label="Theme">
       {THEMES.map((option) => (
         <button
           key={option}
@@ -99,7 +79,6 @@ export function ThemeSwitch() {
           {NAMES[option]}
         </button>
       ))}
-      <MotionButton />
     </div>
   );
 }

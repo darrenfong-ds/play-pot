@@ -13,7 +13,6 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 - `Jolly` (the cute blue pot), `Breezy` (Peranakan flowers, with larger small print), `Bubbly` (an aquarium of sea creatures, some cute and some deep-sea monsters) and `Darren` (the dark aura) change only the look. The switch is beside `Inside now` and on the PIN screen; each phone remembers its own choice, and a phone that has not chosen shows Jolly.
 - In Jolly and Darren the people at the top stand still until someone taps one of them. In Bubbly the sea creatures drift slowly, and a tapped one does a trick. It is only for fun and changes nothing.
 - The little figures on each row are that family: a tall one for each adult and a short one for each child.
-- The pause button beside the theme names turns the animations off in every theme, and the play button turns them on again. Each phone remembers this too. Timers, counts and colours work the same either way.
 - Each family starts with a 15-minute limit. Tapping a family's details opens one `Edit` panel: adults and children, then the time limit (one minute at a time), then the description, then `Save changes`. A count increase above 15 pax still needs confirmation.
 - Family numbers are allocated only on successful entry. They continue while an active or recent recovery record exists, then restart at #1 when the tracker is completely empty.
 - The entry button locks for 700 milliseconds after the first tap and shows `Added ✓` after a verified phone save. This prevents a rapid double tap without slowing the next family.

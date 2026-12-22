@@ -22,7 +22,7 @@ A mobile web app I built to replace manual session tracking at the Play Pot area
   <sub>Reset in the Darren theme. Each theme clears the list in its own way, and the reset is saved before the animation starts, so staff never wait for it.</sub>
 </p>
 
-<sub>Screenshots use made-up demo families. Each phone can switch between four themes: Jolly, Breezy, Bubbly (an aquarium) and Darren (a dark aura). The pause button turns the animations off.</sub>
+<sub>Screenshots use made-up demo families. Each phone can switch between four themes: Jolly, Breezy, Bubbly (an aquarium) and Darren (a dark aura).</sub>
 
 ## The problem
 
@@ -62,7 +62,7 @@ I defined the requirements and operating rules and gathered staff feedback. The 
 - **App:** React 19, TypeScript, vinext (a Next.js-style framework on Vite), and an installable web app (PWA).
 - **Data:** each phone keeps its own record in the browser, and syncing is best-effort, so a dropped connection doesn't stop staff from recording entries. An anonymous read-only copy syncs to **Cloudflare D1** (SQLite) for the owner's live view.
 - **Hosting and security:** Cloudflare Workers. Staff and owner sessions use signed (HMAC-SHA-256) cookies, and secrets live in Cloudflare, not in the code.
-- **Quality:** 63 automated tests (`node:test`) cover the capacity rules, timers, numbering, reset, the live view, shift safety, opening offline and the themes.
+- **Quality:** 62 automated tests (`node:test`) cover the capacity rules, timers, numbering, reset, the live view, shift safety, opening offline and the themes.
 
 ## Run it locally
 

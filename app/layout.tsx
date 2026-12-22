@@ -5,7 +5,7 @@ import "./theme-1.css";
 import "./theme-3.css";
 import "./theme-4.css";
 import "./clear-out.css";
-import { MOTION_BOOT, THEME_BOOT } from "./theme-key";
+import { THEME_BOOT } from "./theme-key";
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
@@ -67,7 +67,7 @@ export default function RootLayout({
     // The script adds the theme class before React starts, so React must not object.
     <html lang="en" suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: `${THEME_BOOT}${MOTION_BOOT}` }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         {children}
       </body>
     </html>

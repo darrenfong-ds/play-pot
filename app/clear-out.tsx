@@ -501,8 +501,8 @@ function devour(layer: HTMLElement, cards: Copy[]) {
 
 /** Call it before React draws the empty list. */
 export function playClearOut() {
-  const { classList, dataset } = document.documentElement;
-  if (dataset.motion === "off" || wantsLessMotion()) return;
+  const { classList } = document.documentElement;
+  if (wantsLessMotion()) return;
   const header = document.querySelector(".status-header")?.getBoundingClientRect().bottom ?? 0;
   const cards = [...document.querySelectorAll<HTMLElement>(".family-list .family-card")]
     .map((from): Copy => ({ from, at: placeOf(from) }))
