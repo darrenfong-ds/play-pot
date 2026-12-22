@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import {
   createGuestSessionCookie,
   expiredGuestSessionCookies,
@@ -5,6 +6,7 @@ import {
   guestPinMatches,
   hasGuestSession,
 } from "../../guest-auth";
+import { isRateLimited, tooManyRequests } from "../../rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const requestError = guardSameOriginJson(request);
   if (requestError) return requestError;
+  if (await isRateLimited((env as Record<string, unknown>).PIN_LIMIT, request, "pin")) {
+    return tooManyRequests("Too many tries. Wait a minute, then try again.");
+  }
 
   let pin: unknown;
   try {

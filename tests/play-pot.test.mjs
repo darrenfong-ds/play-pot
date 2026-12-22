@@ -267,7 +267,9 @@ test("keeps phone control local and exposes only a read-only live mirror", async
     ["192x192", "512x512"],
   );
   assert.match(serviceWorker, /addEventListener\("fetch"/);
-  assert.doesNotMatch(serviceWorker, /caches\./);
+  // The page always tries the network first; the saved copy is only a fallback.
+  assert.match(serviceWorker, /caches\./);
+  assert.match(serviceWorker, /startsWith\("\/api\/"\)/);
 });
 
 test("enforces capacity without creating an outside record", async () => {

@@ -23,6 +23,12 @@ const workerConfig = {
       database_id: D1_DATABASE_ID,
     },
   ],
+  // Counted per network address. Staff phones on museum Wi-Fi share one address,
+  // so these leave plenty of room for a full team.
+  ratelimits: [
+    { name: "PIN_LIMIT", namespace_id: "1001", simple: { limit: 20, period: 60 as const } },
+    { name: "LIVE_LIMIT", namespace_id: "1002", simple: { limit: 200, period: 60 as const } },
+  ],
   observability: { enabled: true },
 };
 

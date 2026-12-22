@@ -135,7 +135,7 @@ button:disabled {
 
 input::placeholder {
   color: var(--muted);
-  opacity: 0.82;
+  opacity: 1;
 }
 
 .app-shell {
@@ -1242,6 +1242,27 @@ input::placeholder {
   font-weight: 800;
 }
 
+/* Two slow pulses, well under the three-per-second flicker limit. */
+.due-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  border: 10px solid var(--amber);
+  pointer-events: none;
+  animation: due-flash 1.4s ease-in-out 2 both;
+}
+
+@keyframes due-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  65% {
+    opacity: 1;
+  }
+}
+
 .confirm-overlay {
   position: fixed;
   inset: 0;
@@ -1898,5 +1919,10 @@ input::placeholder {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
+  }
+
+  /* A steady edge instead of pulses. */
+  .due-flash {
+    animation: none !important;
   }
 }

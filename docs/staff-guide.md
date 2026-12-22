@@ -16,7 +16,7 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 - Adult and child counts start at 0 for every family. `Enter` stays off until staff set at least 1 adult and 1 child, so an uncounted family cannot be recorded. The visual identifier is optional.
 - Visual identifiers should be short, neutral clothing or object descriptions. Do not record names, ethnicity, nationality, ticket numbers, photos, or dates of birth.
 - A compact `Next due` strip always points to the family whose timer reaches its limit first. It is an indicator only and never performs an automatic OUT.
-- On Android phones, two long vibrations mean a family's time has just run out. This needs Play Pot open on screen; if the phone was locked or in another app, it vibrates when staff return. iPhones do not support this, so staff must watch the timers.
+- On Android phones, two long vibrations mean a family's time has just run out. This needs Play Pot open on screen; if the phone was locked or in another app, it vibrates when staff return. iPhones cannot vibrate, so the edge of the screen also flashes amber on every phone.
 - Families are listed by due time: the family due next is at the bottom, directly above the `Enter` button, and newer families are higher up. Space above the list lets staff pull any family down into thumb reach, and each timer fills up as its time is used.
 
 ## Device memory and read-only live view
@@ -27,9 +27,11 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 
 After 15 minutes, the completed family record is removed from this phone's current and backup site storage while the app is open, or immediately on the next opening if the app was closed. This is recovery-only, not permanent visitor history. Corrections and restores can reveal a true count above 20, but all new entry stays blocked until the live count returns to 20 or below.
 
+If the server cannot be reached within 4 seconds, a phone that has already accepted the staff PIN in the last 30 days opens its own saved record anyway. Play Pot also keeps a copy of its own page on the phone, so it can open with no signal at all once it has been opened there with a connection. With a working signal it always loads the newest version; if the page takes more than 4 seconds, the saved copy opens and the newest one is saved for next time. Sign-in, live updates and the owner dashboard are never saved.
+
 Clearing browser or installed-app site data erases that phone's Play Pot record. Use one phone for one operating record because devices do not share capacity.
 
-The private owner dashboard is view-only. It shows anonymous phone labels, current families, counts, timers, visuals, and an entry total for the active device session. It has no route or control for admitting, editing, restoring, deleting, or checking out a family on a staff phone. Completed family details are not kept in the shared dashboard, and an inactive phone's anonymous live record expires after 12 hours.
+The private owner dashboard is view-only. It shows the total pax across all active phones, anonymous phone labels, current families, counts, timers, visuals, and an entry total for the active device session. It has no route or control for admitting, editing, restoring, deleting, or checking out a family on a staff phone. Completed family details are not kept in the shared dashboard, and an inactive phone's anonymous live record expires after 12 hours.
 
 All operational actions remain manual. The app never admits, edits, restores, deletes, or checks out a family by itself. The only automatic record action is the existing privacy cleanup that removes a completed `Checked out` recovery record after 15 minutes while open, or on the next opening.
 

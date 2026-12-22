@@ -1,6 +1,8 @@
+import { env } from "cloudflare:workers";
 import { guardGuestRequest, guardSameOriginJson } from "../../guest-auth";
 import { saveLiveSnapshot } from "../../live-store";
 import { parseLiveSyncPayload } from "../../live-view-core";
+import { isRateLimited, tooManyRequests } from "../../rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +13,9 @@ export async function POST(request: Request) {
   if (authError) return authError;
   const requestError = guardSameOriginJson(request);
   if (requestError) return requestError;
+  if (await isRateLimited((env as Record<string, unknown>).LIVE_LIMIT, request, "live")) {
+    return tooManyRequests("Too many live updates.");
+  }
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (contentLength > 32_000) {

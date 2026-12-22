@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ConfirmDialog } from "./confirm-dialog";
 import { confirmationArmed } from "./confirmation-guard";
 import {
   addLocalFamily,
@@ -41,6 +42,12 @@ import {
   LIVE_HEARTBEAT_MILLISECONDS,
 } from "./live-view-core";
 import {
+  PHONE_UNLOCK_KEY,
+  phoneUnlockExpiry,
+  phoneUnlockIsValid,
+  UNLOCK_CHECK_MILLISECONDS,
+} from "./phone-unlock";
+import {
   formatClock,
   formatMinutesOver,
   formatShortDate,
@@ -72,6 +79,7 @@ const ENTRY_LOCK_MILLISECONDS = 700;
 const ACTION_NOTICE_MILLISECONDS = 1_000;
 // Two long pulses, unlike the short buzz that confirms a tap.
 const DUE_VIBRATION = [400, 200, 400];
+const DUE_FLASH_MILLISECONDS = 3_000;
 const VISUAL_PLACEHOLDER = "Clothing or items only, e.g. red stroller";
 
 function familyLabel(family: Family) {
@@ -449,6 +457,8 @@ export default function PlayPotApp() {
   const [slowLoad, setSlowLoad] = useState(false);
   // The list is anchored to the entry dock; stay pinned to the bottom unless staff scrolled up.
   const stickToBottomRef = useRef(true);
+  const [dueFlash, setDueFlash] = useState(0);
+  const dueFlashTimerRef = useRef<number | null>(null);
   const dueAlertedRef = useRef<Set<string> | null>(null);
   const guestPinInputRef = useRef<HTMLInputElement | null>(null);
   const entryLockRef = useRef(false);
@@ -614,10 +624,35 @@ export default function PlayPotApp() {
     }
   }
 
+  function phoneWasUnlocked() {
+    try {
+      return phoneUnlockIsValid(window.localStorage.getItem(PHONE_UNLOCK_KEY));
+    } catch {
+      return false;
+    }
+  }
+
+  function rememberUnlock(unlocked: boolean) {
+    try {
+      if (unlocked) window.localStorage.setItem(PHONE_UNLOCK_KEY, phoneUnlockExpiry());
+      else window.localStorage.removeItem(PHONE_UNLOCK_KEY);
+    } catch {
+      // The tracker still works; it just needs a connection to open next time.
+    }
+  }
+
   async function loadState() {
     setLoadError("");
+    const unlockedBefore = phoneWasUnlocked();
+    const controller = new AbortController();
+    const giveUp = unlockedBefore
+      ? window.setTimeout(() => controller.abort(), UNLOCK_CHECK_MILLISECONDS)
+      : undefined;
     try {
-      const response = await fetch("/api/guest", { cache: "no-store" });
+      const response = await fetch("/api/guest", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
       const body = (await response.json()) as {
         authenticated?: boolean;
         error?: string;
@@ -625,6 +660,10 @@ export default function PlayPotApp() {
       if (!response.ok) {
         throw new Error(body.error ?? "Could not open Play Pot.");
       }
+      if (typeof body.authenticated !== "boolean") {
+        throw new Error("Could not open Play Pot.");
+      }
+      rememberUnlock(body.authenticated);
       if (!body.authenticated) {
         stateRef.current = null;
         setState(null);
@@ -633,9 +672,20 @@ export default function PlayPotApp() {
       }
       openThisPhoneState();
     } catch (error) {
+      // This phone's own record matters more than reaching the server.
+      if (stateRef.current) return;
+      if (unlockedBefore && phoneWasUnlocked()) {
+        openThisPhoneState();
+        return;
+      }
       setLoadError(
-        error instanceof Error ? error.message : "Could not open Play Pot.",
+        // Browsers report a failed connection as a TypeError with a technical message.
+        error instanceof Error && !(error instanceof TypeError)
+          ? error.message
+          : "Could not connect. Check this phone's internet connection.",
       );
+    } finally {
+      window.clearTimeout(giveUp);
     }
   }
 
@@ -643,6 +693,9 @@ export default function PlayPotApp() {
     () => () => {
       if (entryUnlockTimerRef.current !== null) {
         window.clearTimeout(entryUnlockTimerRef.current);
+      }
+      if (dueFlashTimerRef.current !== null) {
+        window.clearTimeout(dueFlashTimerRef.current);
       }
     },
     [],
@@ -672,11 +725,13 @@ export default function PlayPotApp() {
       if (next) showState(next);
     };
     document.addEventListener("visibilitychange", refreshOnReturn);
+    window.addEventListener("online", refreshOnReturn);
     window.addEventListener("storage", refreshFromThisBrowser);
     return () => {
       window.clearTimeout(initialLoad);
       window.clearInterval(tick);
       document.removeEventListener("visibilitychange", refreshOnReturn);
+      window.removeEventListener("online", refreshOnReturn);
       window.removeEventListener("storage", refreshFromThisBrowser);
     };
     // This effect owns the page lifecycle and deliberately runs once per mount.
@@ -754,7 +809,8 @@ export default function PlayPotApp() {
     return () => window.clearTimeout(timeout);
   }, [notice]);
 
-  // Vibrates once when a family's time runs out. iPhones do not support this.
+  // Alerts once when a family's time runs out. iPhones cannot vibrate, so the
+  // edge of the screen flashes too.
   useEffect(() => {
     if (authState !== "ready" || !state) return;
     const dueKeys = dueAlertKeys(state, now, (family) =>
@@ -772,6 +828,12 @@ export default function PlayPotApp() {
     if (!newlyDue.length) return;
     newlyDue.forEach((key) => alerted.add(key));
     if ("vibrate" in navigator) navigator.vibrate(DUE_VIBRATION);
+    if (dueFlashTimerRef.current !== null) window.clearTimeout(dueFlashTimerRef.current);
+    setDueFlash((count) => count + 1);
+    dueFlashTimerRef.current = window.setTimeout(
+      () => setDueFlash(0),
+      DUE_FLASH_MILLISECONDS,
+    );
   }, [authState, state, now]);
 
   // On a weak signal the first open can take 10 s; say so instead of looking frozen.
@@ -1041,7 +1103,6 @@ export default function PlayPotApp() {
         family.id,
         { adults, children, visual: nextVisual, timeLimitMinutes },
         // A correction must use the actual tap time after mobile backgrounding.
-        // eslint-disable-next-line react-hooks/purity
         Date.now(),
       );
       const saved = commitState(next);
@@ -1266,45 +1327,42 @@ export default function PlayPotApp() {
         </button>
 
         {confirmStartFresh ? (
-          <div className="confirm-overlay">
-            <section
-              ref={confirmationDialogRef}
-              className="confirm-dialog confirm-dialog-delete"
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="confirm-start-fresh-title"
-              aria-describedby="confirm-start-fresh-copy"
-            >
-              <h2 id="confirm-start-fresh-title">Start fresh on this phone?</h2>
-              <p id="confirm-start-fresh-copy">
+          <ConfirmDialog
+            dialogRef={confirmationDialogRef}
+            tone="delete"
+            titleId="confirm-start-fresh-title"
+            title={<>Start fresh on this phone?</>}
+            copy={
+              <>
                 This replaces this phone&apos;s unreadable Play Pot record with
-                an empty one. Families recorded on it will no longer show. This
-                cannot be undone.
-              </p>
-              <div className="confirm-actions">
-                <button
-                  ref={cancelConfirmationRef}
-                  type="button"
-                  className="confirm-no"
-                  onClick={handleConfirmationNo}
-                >
-                  No
-                </button>
-                <button
-                  type="button"
-                  className="confirm-yes"
-                  onClick={() => {
-                    if (!claimConfirmation()) return;
-                    setConfirmStartFresh(false);
-                    confirmationReturnFocusRef.current = null;
-                    handleStartFresh();
-                  }}
-                >
-                  Yes, start fresh
-                </button>
-              </div>
-            </section>
-          </div>
+                  an empty one. Families recorded on it will no longer show. This
+                  cannot be undone.
+              </>
+            }
+          >
+            <div className="confirm-actions">
+              <button
+                ref={cancelConfirmationRef}
+                type="button"
+                className="confirm-no"
+                onClick={handleConfirmationNo}
+              >
+                No
+              </button>
+              <button
+                type="button"
+                className="confirm-yes"
+                onClick={() => {
+                  if (!claimConfirmation()) return;
+                  setConfirmStartFresh(false);
+                  confirmationReturnFocusRef.current = null;
+                  handleStartFresh();
+                }}
+              >
+                Yes, start fresh
+              </button>
+            </div>
+          </ConfirmDialog>
         ) : null}
       </main>
     );
@@ -1389,6 +1447,7 @@ export default function PlayPotApp() {
 
   return (
     <main className="app-shell">
+      {dueFlash ? <div key={dueFlash} className="due-flash" aria-hidden="true" /> : null}
       <header className="status-header">
         <h1 className="sr-only">Play Pot</h1>
         <div className="capacity-row">
@@ -1446,7 +1505,7 @@ export default function PlayPotApp() {
 
         {unsaved ? (
           <div className="storage-alert" role="alert">
-            Not saved on this phone. Your last action didn't count.
+            Not saved on this phone. Your last action didn&apos;t count.
           </div>
         ) : null}
       </header>
@@ -1675,106 +1734,90 @@ export default function PlayPotApp() {
       </section>
 
       {outCandidate ? (
-        <div className="confirm-overlay">
-          <section
-            ref={confirmationDialogRef}
-            className="confirm-dialog"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="confirm-out-title"
-            aria-describedby="confirm-out-copy"
-          >
-            <h2 id="confirm-out-title">Check out {familyLabel(outCandidate)}?</h2>
-            <p id="confirm-out-copy">
+        <ConfirmDialog
+          dialogRef={confirmationDialogRef}
+          tone="out"
+          titleId="confirm-out-title"
+          title={<>Check out {familyLabel(outCandidate)}?</>}
+          copy={
+            <>
               {outCandidate.visual || familyBreakdown(outCandidate)} ·{" "}
               {familyPax(outCandidate)} people leave.
-            </p>
-            <div className="confirm-actions">
-              <button
-                ref={cancelConfirmationRef}
-                type="button"
-                className="confirm-no"
-                onClick={handleConfirmationNo}
-              >
-                No
-              </button>
-              <button
-                type="button"
-                className="confirm-yes"
-                onClick={() => {
-                  if (!claimConfirmation()) return;
-                  const family = outCandidate;
-                  setOutCandidate(null);
-                  confirmationReturnFocusRef.current = null;
-                  handleOut(family);
-                }}
-              >
-                Yes, check out
-              </button>
-            </div>
-          </section>
-        </div>
+            </>
+          }
+        >
+          <div className="confirm-actions">
+            <button
+              ref={cancelConfirmationRef}
+              type="button"
+              className="confirm-no"
+              onClick={handleConfirmationNo}
+            >
+              No
+            </button>
+            <button
+              type="button"
+              className="confirm-yes"
+              onClick={() => {
+                if (!claimConfirmation()) return;
+                const family = outCandidate;
+                setOutCandidate(null);
+                confirmationReturnFocusRef.current = null;
+                handleOut(family);
+              }}
+            >
+              Yes, check out
+            </button>
+          </div>
+        </ConfirmDialog>
       ) : null}
 
       {confirmFlex ? (
-        <div className="confirm-overlay">
-          <section
-            ref={confirmationDialogRef}
-            className="confirm-dialog confirm-dialog-overflow"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="confirm-flex-title"
-            aria-describedby="confirm-flex-copy"
-          >
-            <h2 id="confirm-flex-title">Enter above {CAPACITY}?</h2>
-            <p id="confirm-flex-copy">
+        <ConfirmDialog
+          dialogRef={confirmationDialogRef}
+          tone="overflow"
+          titleId="confirm-flex-title"
+          title={<>Enter above {CAPACITY}?</>}
+          copy={
+            <>
               This makes {projectedPax} people inside, over the normal {CAPACITY}.
               The hard limit is {FLEX_CAPACITY}.
-            </p>
-            <div className="confirm-actions">
-              <button
-                ref={cancelConfirmationRef}
-                type="button"
-                className="confirm-no"
-                onClick={handleConfirmationNo}
-              >
-                No
-              </button>
-              <button
-                type="button"
-                className="confirm-yes"
-                onClick={() => {
-                  if (!claimConfirmation()) return;
-                  setConfirmFlex(false);
-                  confirmationReturnFocusRef.current = null;
-                  handleAdd(true);
-                }}
-              >
-                Yes, enter
-              </button>
-            </div>
-          </section>
-        </div>
+            </>
+          }
+        >
+          <div className="confirm-actions">
+            <button
+              ref={cancelConfirmationRef}
+              type="button"
+              className="confirm-no"
+              onClick={handleConfirmationNo}
+            >
+              No
+            </button>
+            <button
+              type="button"
+              className="confirm-yes"
+              onClick={() => {
+                if (!claimConfirmation()) return;
+                setConfirmFlex(false);
+                confirmationReturnFocusRef.current = null;
+                handleAdd(true);
+              }}
+            >
+              Yes, enter
+            </button>
+          </div>
+        </ConfirmDialog>
       ) : null}
 
       {restoreCandidate ? (
-        <div className="confirm-overlay">
-          <section
-            ref={confirmationDialogRef}
-            className={`confirm-dialog ${
-              restoreProjectedPax > CAPACITY
-                ? "confirm-dialog-overflow"
-                : "confirm-dialog-safe"
-            }`}
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="confirm-restore-title"
-            aria-describedby="confirm-restore-copy"
-          >
-            <h2 id="confirm-restore-title">
-              Put {familyLabel(restoreCandidate)} back inside?
-            </h2>
-            <p id="confirm-restore-copy">
+        <ConfirmDialog
+          dialogRef={confirmationDialogRef}
+          tone={restoreProjectedPax > CAPACITY ? "overflow" : "safe"}
+          titleId="confirm-restore-title"
+          title={<>Put {familyLabel(restoreCandidate)} back inside?</>}
+          copy={
+            <>
               {familyPax(restoreCandidate)} people go back inside with their original
               IN time of {formatClock(restoreCandidate.enteredAt)}. Total inside
               becomes {restoreProjectedPax}.
@@ -1783,132 +1826,121 @@ export default function PlayPotApp() {
                 : restoreProjectedPax > CAPACITY
                   ? ` That is over the normal ${CAPACITY}.`
                   : ""}
-            </p>
-            <div className="confirm-actions">
-              <button
-                ref={cancelConfirmationRef}
-                type="button"
-                className="confirm-no"
-                onClick={handleConfirmationNo}
-              >
-                No
-              </button>
-              <button
-                type="button"
-                className="confirm-yes"
-                onClick={() => {
-                  if (!claimConfirmation()) return;
-                  const family = restoreCandidate;
-                  setRestoreCandidate(null);
-                  confirmationReturnFocusRef.current = null;
-                  handleRestoreRecent(family);
-                }}
-              >
-                Yes, put back
-              </button>
-            </div>
-          </section>
-        </div>
+            </>
+          }
+        >
+          <div className="confirm-actions">
+            <button
+              ref={cancelConfirmationRef}
+              type="button"
+              className="confirm-no"
+              onClick={handleConfirmationNo}
+            >
+              No
+            </button>
+            <button
+              type="button"
+              className="confirm-yes"
+              onClick={() => {
+                if (!claimConfirmation()) return;
+                const family = restoreCandidate;
+                setRestoreCandidate(null);
+                confirmationReturnFocusRef.current = null;
+                handleRestoreRecent(family);
+              }}
+            >
+              Yes, put back
+            </button>
+          </div>
+        </ConfirmDialog>
       ) : null}
 
       {deleteCandidate ? (
-        <div className="confirm-overlay">
-          <section
-            ref={confirmationDialogRef}
-            className="confirm-dialog confirm-dialog-delete"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="confirm-delete-title"
-            aria-describedby="confirm-delete-copy"
-          >
-            <h2 id="confirm-delete-title">
-              Delete {familyLabel(deleteCandidate)}&apos;s record?
-            </h2>
-            <p id="confirm-delete-copy">
+        <ConfirmDialog
+          dialogRef={confirmationDialogRef}
+          tone="delete"
+          titleId="confirm-delete-title"
+          title={<>Delete {familyLabel(deleteCandidate)}&apos;s record?</>}
+          copy={
+            <>
               This removes {familyLabel(deleteCandidate)}&apos;s checked-out
               record from this phone for good. Nobody inside changes.
-            </p>
-            <div className="confirm-actions">
-              <button
-                ref={cancelConfirmationRef}
-                type="button"
-                className="confirm-no"
-                onClick={handleConfirmationNo}
-              >
-                No
-              </button>
-              <button
-                type="button"
-                className="confirm-yes"
-                onClick={() => {
-                  if (!claimConfirmation()) return;
-                  const family = deleteCandidate;
-                  setDeleteCandidate(null);
-                  confirmationReturnFocusRef.current = null;
-                  handleDeleteRecent(family);
-                }}
-              >
-                Yes, delete
-              </button>
-            </div>
-          </section>
-        </div>
+            </>
+          }
+        >
+          <div className="confirm-actions">
+            <button
+              ref={cancelConfirmationRef}
+              type="button"
+              className="confirm-no"
+              onClick={handleConfirmationNo}
+            >
+              No
+            </button>
+            <button
+              type="button"
+              className="confirm-yes"
+              onClick={() => {
+                if (!claimConfirmation()) return;
+                const family = deleteCandidate;
+                setDeleteCandidate(null);
+                confirmationReturnFocusRef.current = null;
+                handleDeleteRecent(family);
+              }}
+            >
+              Yes, delete
+            </button>
+          </div>
+        </ConfirmDialog>
       ) : null}
 
       {confirmDeleteAll ? (
-        <div className="confirm-overlay">
-          <section
-            ref={confirmationDialogRef}
-            className="confirm-dialog confirm-dialog-delete"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="confirm-delete-all-title"
-            aria-describedby="confirm-delete-all-copy"
-          >
-            <h2 id="confirm-delete-all-title">Delete all checked-out records?</h2>
-            <p id="confirm-delete-all-copy">
+        <ConfirmDialog
+          dialogRef={confirmationDialogRef}
+          tone="delete"
+          titleId="confirm-delete-all-title"
+          title={<>Delete all checked-out records?</>}
+          copy={
+            <>
               This removes all {recentlyOut.length} checked-out
               {recentlyOut.length === 1 ? " record" : " records"} from this
               phone for good. Nobody inside changes.
-            </p>
-            <div className="confirm-actions">
-              <button
-                ref={cancelConfirmationRef}
-                type="button"
-                className="confirm-no"
-                onClick={handleConfirmationNo}
-              >
-                No
-              </button>
-              <button
-                type="button"
-                className="confirm-yes"
-                onClick={() => {
-                  if (!claimConfirmation()) return;
-                  setConfirmDeleteAll(false);
-                  confirmationReturnFocusRef.current = null;
-                  handleDeleteAllRecent();
-                }}
-              >
-                Yes, delete all
-              </button>
-            </div>
-          </section>
-        </div>
+            </>
+          }
+        >
+          <div className="confirm-actions">
+            <button
+              ref={cancelConfirmationRef}
+              type="button"
+              className="confirm-no"
+              onClick={handleConfirmationNo}
+            >
+              No
+            </button>
+            <button
+              type="button"
+              className="confirm-yes"
+              onClick={() => {
+                if (!claimConfirmation()) return;
+                setConfirmDeleteAll(false);
+                confirmationReturnFocusRef.current = null;
+                handleDeleteAllRecent();
+              }}
+            >
+              Yes, delete all
+            </button>
+          </div>
+        </ConfirmDialog>
       ) : null}
 
       {editCandidate ? (
-        <div className="confirm-overlay">
-          <section
-            ref={confirmationDialogRef}
-            className="confirm-dialog confirm-dialog-overflow"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="confirm-edit-title"
-            aria-describedby="confirm-edit-copy"
-          >
-            <h2 id="confirm-edit-title">Save this count change?</h2>
-            <p id="confirm-edit-copy">
+        <ConfirmDialog
+          dialogRef={confirmationDialogRef}
+          tone="overflow"
+          titleId="confirm-edit-title"
+          title={<>Save this count change?</>}
+          copy={
+            <>
               {familyLabel(editCandidate.family)} goes from {familyPax(
                 editCandidate.family,
               )} to {editCandidate.adults + editCandidate.children} people. Total
@@ -1916,52 +1948,49 @@ export default function PlayPotApp() {
               {editProjectedPax > FLEX_CAPACITY
                 ? ` That is over the hard limit of ${FLEX_CAPACITY}, so new entry stays blocked until the count drops.`
                 : ` That is over the normal ${CAPACITY}.`}
-            </p>
-            <div className="confirm-actions">
-              <button
-                ref={cancelConfirmationRef}
-                type="button"
-                className="confirm-no"
-                onClick={handleConfirmationNo}
-              >
-                No
-              </button>
-              <button
-                type="button"
-                className="confirm-yes"
-                onClick={() => {
-                  if (!claimConfirmation()) return;
-                  const candidate = editCandidate;
-                  setEditCandidate(null);
-                  confirmationReturnFocusRef.current = null;
-                  handleEdit(
-                    candidate.family,
-                    candidate.adults,
-                    candidate.children,
-                    candidate.visual,
-                    candidate.timeLimitMinutes,
-                  );
-                }}
-              >
-                Yes, save
-              </button>
-            </div>
-          </section>
-        </div>
+            </>
+          }
+        >
+          <div className="confirm-actions">
+            <button
+              ref={cancelConfirmationRef}
+              type="button"
+              className="confirm-no"
+              onClick={handleConfirmationNo}
+            >
+              No
+            </button>
+            <button
+              type="button"
+              className="confirm-yes"
+              onClick={() => {
+                if (!claimConfirmation()) return;
+                const candidate = editCandidate;
+                setEditCandidate(null);
+                confirmationReturnFocusRef.current = null;
+                handleEdit(
+                  candidate.family,
+                  candidate.adults,
+                  candidate.children,
+                  candidate.visual,
+                  candidate.timeLimitMinutes,
+                );
+              }}
+            >
+              Yes, save
+            </button>
+          </div>
+        </ConfirmDialog>
       ) : null}
 
       {confirmReset ? (
-        <div className="confirm-overlay">
-          <section
-            ref={confirmationDialogRef}
-            className="confirm-dialog confirm-dialog-delete"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="confirm-reset-title"
-            aria-describedby="confirm-reset-copy"
-          >
-            <h2 id="confirm-reset-title">Reset to a clean slate?</h2>
-            <p id="confirm-reset-copy">
+        <ConfirmDialog
+          dialogRef={confirmationDialogRef}
+          tone="delete"
+          titleId="confirm-reset-title"
+          title={<>Reset to a clean slate?</>}
+          copy={
+            <>
               This clears everything on this phone:{" "}
               <strong>
                 {activeFamilies.length}{" "}
@@ -1974,35 +2003,40 @@ export default function PlayPotApp() {
                 {recentlyOut.length === 1 ? "record" : "records"}
               </strong>
               . Numbering starts again at #1. This can&apos;t be undone.
-            </p>
-            <div className="confirm-actions">
-              <button
-                ref={cancelConfirmationRef}
-                type="button"
-                className="confirm-no"
-                onClick={handleConfirmationNo}
-              >
-                No
-              </button>
-              <button
-                type="button"
-                className="confirm-yes"
-                onClick={() => {
-                  if (!claimConfirmation()) return;
-                  setConfirmReset(false);
-                  confirmationReturnFocusRef.current = null;
-                  handleResetAll();
-                }}
-              >
-                Yes, reset all
-              </button>
-            </div>
-          </section>
-        </div>
+            </>
+          }
+        >
+          <div className="confirm-actions">
+            <button
+              ref={cancelConfirmationRef}
+              type="button"
+              className="confirm-no"
+              onClick={handleConfirmationNo}
+            >
+              No
+            </button>
+            <button
+              type="button"
+              className="confirm-yes"
+              onClick={() => {
+                if (!claimConfirmation()) return;
+                setConfirmReset(false);
+                confirmationReturnFocusRef.current = null;
+                handleResetAll();
+              }}
+            >
+              Yes, reset all
+            </button>
+          </div>
+        </ConfirmDialog>
       ) : null}
 
       {notice ? (
-        <div className={`toast toast-${notice.tone}`} role="status" aria-live="polite">
+        <div
+          key={notice.tone === "error" ? "error" : "status"}
+          className={`toast toast-${notice.tone}`}
+          role={notice.tone === "error" ? "alert" : "status"}
+        >
           <span>{notice.message}</span>
           {notice.undo ? (
             <button type="button" onClick={() => handleUndo(notice.undo!)}>

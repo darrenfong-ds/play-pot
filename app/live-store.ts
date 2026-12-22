@@ -56,12 +56,21 @@ function database(): D1Database {
   return binding as D1Database;
 }
 
+let schemaReady: Promise<unknown> | null = null;
+
+// Once per running Worker, not on every update. A failure is retried next time.
 async function ensureSchema(db: D1Database) {
-  await db.batch([
+  schemaReady ??= db.batch([
     db.prepare(CREATE_LIVE_DEVICE_SNAPSHOTS_TABLE),
     db.prepare(CREATE_LIVE_DEVICE_EXPIRY_INDEX),
     db.prepare(CREATE_LIVE_DEVICE_UPDATED_INDEX),
   ]);
+  try {
+    await schemaReady;
+  } catch (error) {
+    schemaReady = null;
+    throw error;
+  }
 }
 
 function fromDatabaseRow(row: DatabaseRow): LiveDeviceRow {

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { AdminLiveDevice, LiveFamilyRecord } from "../live-view-core";
-import { formatClock } from "../time-format";
+import { formatClock, formatMinutesOver } from "../time-format";
 
 type AdminAuthState = "checking" | "locked" | "ready";
 
@@ -20,7 +20,8 @@ function timerLabel(family: LiveFamilyRecord, now: number) {
     Date.parse(family.enteredAt) + family.timeLimitMinutes * 60_000;
   const remaining = dueAt - now;
   if (remaining <= 0) {
-    return `${Math.max(1, Math.ceil(Math.abs(remaining) / 60_000))} MIN OVER`;
+    const minutesOver = Math.floor(-remaining / 60_000);
+    return minutesOver < 1 ? "DUE NOW" : formatMinutesOver(minutesOver);
   }
   return `${Math.max(1, Math.ceil(remaining / 60_000))} MIN LEFT`;
 }
@@ -33,11 +34,12 @@ function familyPax(family: LiveFamilyRecord) {
   return family.adults + family.children;
 }
 
+function devicePax(device: AdminLiveDevice) {
+  return device.insideFamilies.reduce((total, family) => total + familyPax(family), 0);
+}
+
 function DeviceCard({ device, now }: { device: AdminLiveDevice; now: number }) {
-  const paxInside = device.insideFamilies.reduce(
-    (total, family) => total + familyPax(family),
-    0,
-  );
+  const paxInside = devicePax(device);
   return (
     <article className={`admin-device-card ${device.active ? "is-active" : ""}`}>
       <div className="admin-device-heading">
@@ -173,6 +175,8 @@ export default function AdminLiveView() {
     [devices],
   );
 
+  const activePax = activeDevices.reduce((total, device) => total + devicePax(device), 0);
+
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!password) return;
@@ -248,6 +252,10 @@ export default function AdminLiveView() {
         <div>
           <strong>{activeDevices.length}</strong>
           <span>{activeDevices.length === 1 ? "PHONE ACTIVE" : "PHONES ACTIVE"}</span>
+        </div>
+        <div>
+          <strong>{activePax}</strong>
+          <span>PAX INSIDE</span>
         </div>
         <button type="button" disabled={refreshing} onClick={() => void loadDevices()}>
           {refreshing ? "REFRESHING..." : "REFRESH"}
