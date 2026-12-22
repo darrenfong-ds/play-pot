@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { ACE_OF_SPADES } from "./ace-of-spades";
 import { SeaCreature } from "./sea-life";
 import { wantsLessMotion } from "./tapped";
 
@@ -35,7 +36,6 @@ function place(node: HTMLElement | SVGElement, { left, top, width, height }: Pla
 function copyOf({ from, at }: Copy, shift: Point = [0, 0]) {
   const copy = from.cloneNode(true) as HTMLElement;
   copy.classList.add("clear-copy");
-  copy.querySelectorAll(".editor-body").forEach((part) => part.remove());
   copy.querySelectorAll("[id]").forEach((part) => part.removeAttribute("id"));
   // A copied canvas is blank, so the glow that stands in for the flames shows.
   copy.querySelectorAll("canvas").forEach((canvas) => {
@@ -115,10 +115,6 @@ function tumble(layer: HTMLElement, cards: Copy[]) {
 
 /* ---------- Darren: a card trick, then the illusion shatters ---------- */
 
-const SPADE =
-  "M12 2C9 7 3 10 3 15a4.5 4.5 0 0 0 8 2.8L9.5 22h5L13 17.8A4.5 4.5 0 0 0 21 15C21 10 15 7 12 2Z";
-const CORNER = `<text x="10" y="17">A</text><path d="${SPADE}" transform="translate(4.6 18) scale(.45)"/>`;
-const ACE = `<rect class="ace-paper" x=".5" y=".5" width="69" height="97" rx="6"/><g class="ace-ink">${CORNER}<g transform="rotate(180 35 49)">${CORNER}</g><path d="${SPADE}" transform="translate(14.6 28.6) scale(1.7)"/></g>`;
 const WINDUP = 430;
 const FLIGHT = 470;
 
@@ -171,7 +167,7 @@ function throwCard(layer: HTMLElement, scene: HTMLElement, blow: Point, stuck: n
     );
   }
 
-  const width = Math.min(170, window.innerWidth * 0.4);
+  const width = Math.min(200, window.innerWidth * 0.48);
   const height = width * 1.4;
   const small = 13 / width;
   // Equal steps of depth, so it grows the way a thing flying at your face does.
@@ -185,10 +181,10 @@ function throwCard(layer: HTMLElement, scene: HTMLElement, blow: Point, stuck: n
   });
   const lands = WINDUP + FLIGHT;
   const deal = () => {
-    const card = document.createElementNS(SVG, "svg");
-    card.setAttribute("class", "clear-card");
-    card.setAttribute("viewBox", "0 0 70 98");
-    card.innerHTML = ACE;
+    const card = document.createElement("img");
+    card.className = "clear-card";
+    card.alt = "";
+    card.src = ACE_OF_SPADES;
     place(card, { left: blow[0] - width / 2, top: blow[1] - height / 2, width, height });
     layer.append(card);
     return card;

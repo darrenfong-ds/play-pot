@@ -102,24 +102,9 @@ body:has(> .clear-out) .empty-state {
 /* The ace, thrown from the scene to the glass. Drawn at full size, so it lands sharp. */
 .clear-card {
   position: absolute;
-  overflow: visible;
+  max-width: none;
   filter: drop-shadow(0 0.4rem 1rem rgba(0, 0, 0, 0.55));
   will-change: transform;
-}
-
-.clear-card .ace-paper {
-  fill: #fbf9ff;
-  stroke: #b18cff;
-  stroke-width: 1;
-}
-
-.clear-card .ace-ink {
-  fill: #120a26;
-}
-
-.clear-card text {
-  font: 800 15px system-ui, sans-serif;
-  text-anchor: middle;
 }
 
 .throw-arm path {
