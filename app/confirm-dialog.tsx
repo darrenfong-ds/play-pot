@@ -13,6 +13,7 @@ export function ConfirmDialog({
   titleId,
   title,
   copy,
+  art,
   children,
 }: {
   dialogRef: RefObject<HTMLElement | null>;
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   titleId: string;
   title: ReactNode;
   copy: ReactNode;
+  art?: ReactNode;
   children: ReactNode;
 }) {
   const copyId = `${titleId}-copy`;
@@ -33,6 +35,7 @@ export function ConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={copyId}
       >
+        {art}
         <h2 id={titleId}>{title}</h2>
         <p id={copyId}>{copy}</p>
         {children}

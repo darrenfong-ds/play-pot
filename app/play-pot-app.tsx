@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "./confirm-dialog";
 import { confirmationArmed } from "./confirmation-guard";
+import { FamilyMark, FamilyStand, AuraScene, type AuraFamily } from "./aura-scene";
 import {
   addLocalFamily,
   CAPACITY,
@@ -80,6 +81,14 @@ const ACTION_NOTICE_MILLISECONDS = 1_000;
 // Two long pulses, unlike the short buzz that confirms a tap.
 const DUE_VIBRATION = [400, 200, 400];
 const DUE_FLASH_MILLISECONDS = 3_000;
+// Long enough for a checked-out family's silhouettes to fade from the scene.
+const FADE_OUT_MILLISECONDS = 1_200;
+const WELCOME_FAMILIES: AuraFamily[] = [
+  { id: "welcome-1", familyNumber: 1, adults: 1, children: 1 },
+  { id: "welcome-2", familyNumber: 2, adults: 0, children: 1 },
+  { id: "welcome-3", familyNumber: 3, adults: 1, children: 0 },
+  { id: "welcome-4", familyNumber: 4, adults: 0, children: 1 },
+];
 const VISUAL_PLACEHOLDER = "Clothing/items only";
 
 function familyLabel(family: Family) {
@@ -396,6 +405,16 @@ function ActiveFamilyCard({
         onClick={(event) => onOut(event.currentTarget)}
         aria-label={`Check ${familyLabel(family)} out`}
       >
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path
+            d="M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M12 15V4m-4.5 4.5L12 4l4.5 4.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
         Out
       </button>
       <FamilyEditor
@@ -409,6 +428,7 @@ function ActiveFamilyCard({
               {family.visual || "No description yet"}
             </span>
             <span className="family-id-line">
+              <FamilyMark familyNumber={family.familyNumber} />
               <span className="family-id">
                 {familyLabel(family)} · {familyPax(family)} people
               </span>
@@ -1259,9 +1279,8 @@ export default function PlayPotApp() {
   if (authState === "locked") {
     return (
       <main className="guest-screen">
+        <AuraScene families={WELCOME_FAMILIES} />
         <section className="guest-card" aria-labelledby="guest-title">
-          <div className="brand-mark">PP</div>
-          <span className="guest-kicker">Staff access</span>
           <h1 id="guest-title">Play Pot</h1>
           <p>Enter the staff PIN to open Play Pot on this phone.</p>
           <p id="guest-pin-hint" className="guest-pin-hint">
@@ -1311,7 +1330,7 @@ export default function PlayPotApp() {
   if (recoveryRequired) {
     return (
       <main className="loading-screen">
-        <div className="brand-mark">PP</div>
+        <AuraScene families={[]} />
         <h1>Check this phone</h1>
         <p>
           The saved record cannot be read safely. Tell your supervisor before
@@ -1373,7 +1392,7 @@ export default function PlayPotApp() {
   if (!state) {
     return (
       <main className="loading-screen">
-        <div className="brand-mark">PP</div>
+        <AuraScene families={[]} />
         <h1>Play Pot</h1>
         {loadError ? (
           <>
@@ -1423,6 +1442,20 @@ export default function PlayPotApp() {
   const nextDueTimer = nextDueFamily
     ? timerState(nextDueFamily, now)
     : null;
+  // Checked-out families stay in the scene just long enough to fade.
+  const auraFamilies: AuraFamily[] = [
+    ...activeFamilies.map((family) => ({
+      ...family,
+      overdue: timerState(family, now).overdue,
+    })),
+    ...recentlyOut
+      .filter(
+        (family) => now - Date.parse(family.departedAt ?? "") < FADE_OUT_MILLISECONDS,
+      )
+      .map((family) => ({ ...family, leaving: true })),
+  ];
+  const mood =
+    paxInside >= FLEX_CAPACITY ? "full" : paxInside >= CAPACITY ? "over" : "safe";
   const busy = Boolean(pending);
   const familyCount =
     activeFamilies.length === 0
@@ -1438,9 +1471,17 @@ export default function PlayPotApp() {
   );
 
   return (
-    <main className="app-shell">
+    <main
+      className={`app-shell ${activeFamilies.length >= 4 ? "app-shell-busy" : ""}`}
+      style={
+        {
+          "--families": activeFamilies.length,
+          "--records": recentlyOut.length ? 1 : 0,
+        } as React.CSSProperties
+      }
+    >
       {dueFlash ? <div key={dueFlash} className="due-flash" aria-hidden="true" /> : null}
-      <header className="status-header">
+      <header className={`status-header mood-${mood}`}>
         <h1 className="sr-only">Play Pot</h1>
         <div className="capacity-row">
           <div
@@ -1450,7 +1491,8 @@ export default function PlayPotApp() {
                 : paxInside >= CAPACITY ? "capacity-full" : "capacity-safe"
             }`}
           >
-            <strong>{paxInside}</strong>
+            {/* A new key replays the pop each time the count changes. */}
+            <strong key={paxInside}>{paxInside}</strong>
             <span className="capacity-detail">
               <span>/ {CAPACITY} people</span>
               <span>{familyCount}</span>
@@ -1494,6 +1536,13 @@ export default function PlayPotApp() {
             <span className="reset-label">Reset</span>
           </button>
         </div>
+
+        <AuraScene
+          families={auraFamilies}
+          mood={mood}
+          pax={paxInside}
+          normal={CAPACITY}
+        />
 
         {unsaved ? (
           <div className="storage-alert" role="alert">
@@ -1728,6 +1777,7 @@ export default function PlayPotApp() {
           dialogRef={confirmationDialogRef}
           tone="out"
           titleId="confirm-out-title"
+          art={<FamilyStand family={outCandidate} />}
           title={<>Check out {familyLabel(outCandidate)}?</>}
           copy={
             <>
@@ -1805,6 +1855,7 @@ export default function PlayPotApp() {
           dialogRef={confirmationDialogRef}
           tone={restoreProjectedPax > CAPACITY ? "overflow" : "safe"}
           titleId="confirm-restore-title"
+          art={<FamilyStand family={restoreCandidate} />}
           title={<>Put {familyLabel(restoreCandidate)} back inside?</>}
           copy={
             <>
@@ -1850,6 +1901,7 @@ export default function PlayPotApp() {
           dialogRef={confirmationDialogRef}
           tone="delete"
           titleId="confirm-delete-title"
+          art={<FamilyStand family={deleteCandidate} />}
           title={<>Delete {familyLabel(deleteCandidate)}&apos;s record?</>}
           copy={
             <>

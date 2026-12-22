@@ -1,50 +1,40 @@
 @import "tailwindcss";
 
-/* Nunito (SIL Open Font License, public/fonts/Nunito-OFL.txt), weights 400-800. */
-@font-face {
-  font-family: "Nunito";
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url("/fonts/Nunito-latin.woff2") format("woff2");
-}
-
+/*
+ * Near-black panels lit by an aura. The flames behind the count carry its
+ * state: blue to violet while there is room, gold above 15, crimson at 20.
+ */
 :root {
-  --page: #f3efe6;
-  --surface: #fffdf8;
-  --surface-soft: #ebe7dd;
-  --ink: #16313a;
-  --muted: #586b70;
-  --line: #d8d4c9;
-  --field-line: #879493;
-  --header: #12313a;
-  --header-soft: #214852;
+  --page: #07050e;
+  --surface: #14101f;
+  --surface-soft: #251c3d;
+  --text: #f5f1ff;
+  --muted: #b3a8d3;
+  /* Dark text, for bright amber only. */
+  --ink: #0d0818;
+  --line: #3a2d61;
+  --field-line: #8470bd;
   /*
-   * One colour, one meaning. Teal: add or safe. Amber: over the normal 15, or
+   * One colour, one meaning. Violet: add or safe. Amber: over the normal 15, or
    * overdue. Red: leave, remove, or the hard stop at 20.
    */
-  --capacity-safe: #63e6aa;
-  --capacity-over: #f4bd45;
-  --capacity-full: #ff8178;
-  --aqua: #5be0cc;
-  --teal: #0b7d72;
-  --teal-fill: #0b746b;
-  --coral: #c43b38;
-  --coral-fill: #b93633;
-  --coral-dark: #982724;
-  --amber: #f4bd45;
-  --amber-soft: #fff1bd;
-  /* Dark enough to show as a clear edge in glare or greyscale. */
-  --amber-strong: #a36c00;
+  --accent: #b18cff;
+  --accent-fill: #6d38f5;
+  --accent-soft: #20143f;
+  --coral-fill: #c4203c;
+  --coral-line: #e0465c;
+  --coral-text: #ffa9b1;
+  --coral-deep: #8f1429;
+  --red-soft: #35101b;
+  --amber: #ffb931;
+  --amber-line: #dc9720;
+  --amber-soft: #2b1d07;
   /* DUE times stay neutral until they pass; amber is reserved for overdue. */
-  --due-time: #16313a;
-  --due-overdue: #8a4b00;
-  --green-soft: #dff5ea;
-  --red-soft: #ffe1de;
-  --focus: rgba(20, 156, 143, 0.44);
-  --page-shadow: rgba(7, 30, 36, 0.2);
-  --overlay: rgba(7, 30, 36, 0.68);
-  color-scheme: light;
+  --due-time: #f5f1ff;
+  --due-overdue: #ffcf70;
+  --overlay: rgba(4, 2, 10, 0.8);
+  --glow: 0 0 18px rgba(138, 84, 255, 0.5);
+  color-scheme: dark;
 }
 
 * {
@@ -53,23 +43,27 @@
 
 html {
   background: var(--page);
+  /* Set on both, or the full-width dashboard scene adds a sideways scroll. */
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--page);
-  color: var(--ink);
-  /* A rounded face keeps the tracker friendly; ui-rounded covers the moment before Nunito loads. */
-  font-family: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  overflow-x: clip;
+  background:
+    radial-gradient(120% 34rem at 50% 0, rgba(80, 40, 190, 0.34), transparent),
+    var(--page);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* Tailwind's preflight resets headings to weight 400. */
 h1,
 h2 {
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .sr-only {
@@ -79,26 +73,6 @@ h2 {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-body,
-.status-header,
-.family-card,
-.family-editor,
-.recent-out-section details,
-.guest-card,
-.confirm-dialog,
-.text-input,
-.guest-pin-input,
-.stepper button,
-.count-stepper button,
-.spaces-card,
-.timer-pill {
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms ease;
 }
 
 button,
@@ -111,16 +85,18 @@ button {
   touch-action: manipulation;
   transition:
     background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
+    transform 90ms ease,
+    box-shadow 90ms ease,
     opacity 160ms ease;
 }
 
+/* A dark gap inside a white ring shows on flames, panels and bright buttons alike. */
 button:focus-visible,
 input:focus-visible,
 summary:focus-visible {
-  outline: 4px solid var(--focus);
-  outline-offset: 2px;
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--page);
 }
 
 button:disabled {
@@ -138,7 +114,239 @@ input::placeholder {
   opacity: 1;
 }
 
+/* ---------- The aura ---------- */
+
+.aura-scene {
+  position: relative;
+  min-height: 0;
+  isolation: isolate;
+}
+
+/* Reaches up behind the count. The gradient shows where WebGL is missing. */
+.aura-field {
+  position: absolute;
+  z-index: -2;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 4rem);
+  background: radial-gradient(70% 90% at 50% 100%, var(--aura), transparent);
+}
+
+.aura-field[data-live] {
+  background: none;
+}
+
+/* The floor is dark, so people and flames sink into shadow above the gauge. */
+.aura-scene::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  height: min(45%, 5rem);
+  background: linear-gradient(transparent, rgba(7, 5, 14, 0.85) 72%, var(--page));
+  pointer-events: none;
+}
+
+.aura-crowd {
+  position: absolute;
+  z-index: 0;
+  inset: 0.2rem 0 0.4rem;
+  /* The floor: people rise from behind it. */
+  overflow: clip;
+  overflow-clip-margin: 0;
+  overflow-x: visible;
+  container-type: size;
+}
+
+.person {
+  --tall: calc(min(100cqh, 4rem + 38cqh) * var(--size));
+  --wide: calc(var(--tall) * 0.978);
+  position: absolute;
+  bottom: 0;
+  left: calc(50% + var(--seat) * min(var(--wide) * 0.6, 84cqw / var(--count)));
+  width: var(--wide);
+  height: var(--tall);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-left: calc(var(--wide) / -2);
+  transition: left 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Children stand in front so nobody is hidden. */
+.person-child {
+  z-index: 2;
+}
+
+.person-child .person-rise {
+  width: 68%;
+}
+
+.person-rise {
+  width: 100%;
+  display: block;
+  animation: rise 760ms cubic-bezier(0.16, 0.9, 0.3, 1) var(--wait, 0ms) both;
+}
+
+.person-leaving .person-rise {
+  animation: fade-away 760ms ease-in var(--wait, 0ms) both;
+}
+
+.shade {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.shade path {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* The black body covers the inner half of both strokes, leaving a lit edge. */
+.shade-glow {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 7;
+  opacity: 0.22;
+}
+
+.shade-rim {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 2;
+  /* Lit from the upper left. */
+  transform: translate(-0.9px, -0.9px);
+}
+
+.shade-body {
+  fill: #07040f;
+}
+
+.shade-coat {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 0.8;
+  opacity: 0.4;
+}
+
+.shade-eyes {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 1.7;
+}
+
+/* Family edges stay within blue and violet; amber is kept for overdue. */
+.shade-0 {
+  --rim: #b98cff;
+}
+
+.shade-1 {
+  --rim: #5c9dff;
+}
+
+.shade-2 {
+  --rim: #f08bff;
+}
+
+.shade-3 {
+  --rim: #7fe3ff;
+}
+
+.shade-4 {
+  --rim: #efe8ff;
+}
+
+.person-overdue .shade {
+  --rim: var(--amber);
+}
+
+.person-overdue .shade-glow {
+  animation: flare 1.3s ease-in-out infinite;
+}
+
+/* One segment per place: 15, a gap, then the last five. */
+.aura-gauge {
+  position: absolute;
+  z-index: 4;
+  right: 0.75rem;
+  bottom: 0.45rem;
+  left: 0.75rem;
+  max-width: 740px;
+  height: 0.4rem;
+  display: flex;
+  gap: 3px;
+  margin-inline: auto;
+}
+
+.aura-gauge i {
+  flex: 1;
+  background: #2b2250;
+  transform: skewX(-24deg);
+  transition: background-color 300ms ease;
+}
+
+.aura-gauge .gauge-on {
+  background: #e9dcff;
+  box-shadow: 0 0 8px var(--aura);
+}
+
+.aura-gauge .gauge-extra {
+  background: #54380c;
+}
+
+.aura-gauge .gauge-extra.gauge-on {
+  background: var(--amber);
+}
+
+.aura-gauge i:nth-child(16) {
+  margin-left: 0.5rem;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-away {
+  to {
+    opacity: 0;
+    transform: translateY(-34%) scale(0.86, 1.25);
+  }
+}
+
+@keyframes flare {
+  50% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes surge {
+  35% {
+    transform: scale(1.18);
+    text-shadow: 0 0 26px #fff;
+  }
+}
+
+/* ---------- Count, spaces, reset ---------- */
+
+/*
+ * --head is the scene's height. It takes whatever the cards and dock leave, so a
+ * quiet shift has a big picture and a busy one makes room for the list.
+ */
 .app-shell {
+  --head: clamp(
+    9rem,
+    calc(100svh - 14rem - var(--families) * 6.4rem - var(--records) * 4.6rem),
+    26rem
+  );
   min-height: 100vh;
 }
 
@@ -146,138 +354,149 @@ input::placeholder {
   position: sticky;
   top: 0;
   z-index: 30;
+  min-height: calc(var(--head) + env(safe-area-inset-top));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: clip;
   padding-top: env(safe-area-inset-top);
-  border-bottom: 4px solid var(--aqua);
-  background: var(--header);
-  color: #fff;
-  box-shadow: 0 2px 8px var(--page-shadow);
+  --aura: #6f45ff;
+  background: var(--page);
+  /* A thin line of light where the scene meets the list. */
+  box-shadow: 0 1px 0 var(--aura), 0 6px 26px -4px var(--aura);
+  color: var(--text);
 }
 
-.status-header > * {
-  width: min(100%, 760px);
-  margin-inline: auto;
+.status-header.mood-over {
+  --aura: #ffab1f;
 }
 
-/* One fixed-height row: nothing appears here later to push the page down. */
+.status-header.mood-full {
+  --aura: #ff3048;
+}
+
 .capacity-row {
+  position: relative;
+  z-index: 3;
+  width: min(100%, 760px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.3rem 1rem 0.35rem;
+  gap: 0.6rem;
+  margin-inline: auto;
+  padding: 0.5rem 0.75rem 0;
 }
 
 .capacity-number,
 .spaces-card {
-  min-height: 2.75rem;
+  min-height: 3rem;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  border-radius: 10px;
 }
 
 .capacity-number {
-  flex-direction: row;
-  align-items: baseline;
-  justify-content: flex-start;
-  gap: 0.32rem;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .capacity-number strong {
-  font-size: 2.5rem;
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.05em;
+  display: inline-block;
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 14px rgba(4, 2, 10, 0.75);
+  animation: surge 420ms ease-out;
 }
 
-.capacity-number.capacity-safe strong {
-  color: var(--capacity-safe);
-}
-
-.capacity-number.capacity-full strong {
-  color: var(--capacity-over);
-}
-
+/* The aura behind it carries the colour, so the number stays white and sharp. */
+.capacity-number.capacity-safe strong,
+.capacity-number.capacity-full strong,
 .capacity-number.capacity-max strong {
-  color: var(--capacity-full);
+  color: var(--text);
 }
 
 .capacity-detail {
+  text-shadow: 0 1px 8px var(--page);
   display: flex;
   flex-direction: column;
   line-height: 1.15;
 }
 
-.capacity-detail span:first-child {
-  color: #cee0df;
-  font-size: 0.95rem;
+.capacity-detail span {
+  font-size: 0.85rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.capacity-detail span:last-child {
-  color: #b9d0cf;
-  font-size: 0.8rem;
+.capacity-detail span:first-child {
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
 }
 
 .spaces-card {
-  min-width: 6.5rem;
-  max-width: 9.5rem;
+  min-width: 5.4rem;
+  max-width: 9rem;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   padding: 0.2rem 0.6rem;
-  background: var(--header-soft);
+  border: 1px solid var(--aura);
+  border-radius: 8px;
+  background: rgba(7, 5, 14, 0.78);
 }
 
 .spaces-card strong {
-  font-size: 1.35rem;
-  font-weight: 800;
+  font-size: 1.4rem;
+  font-weight: 700;
   line-height: 1;
 }
 
 .spaces-card span {
-  max-width: 100%;
-  margin-top: 0.15rem;
-  color: #d9e8e7;
-  font-size: 0.82rem;
+  margin-top: 0.1rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
+  line-height: 1.15;
   text-align: center;
 }
 
 /* Quiet on purpose: top right, away from the thumb, and it always asks first. */
 .reset-button {
-  height: 2.75rem;
-  display: inline-flex;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 14px;
-  background: transparent;
-  color: #d9e8e7;
+  justify-content: center;
+  gap: 0.05rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  background: rgba(7, 5, 14, 0.78);
+  color: var(--text);
+}
+
+.reset-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.reset-button:active {
+  background: var(--surface-soft);
+}
+
+.storage-alert {
+  position: relative;
+  z-index: 3;
+  padding: 0.68rem 1rem;
+  background: var(--coral-deep);
+  color: #fff;
+  text-align: center;
   font-size: 0.85rem;
   font-weight: 700;
 }
 
-.reset-button:active {
-  background: var(--header-soft);
-}
-
-.storage-alert {
-  width: 100%;
-  padding: 0.68rem 1rem;
-  color: #fff;
-  text-align: center;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-
-.storage-alert {
-  background: var(--coral-dark);
-}
+/* ---------- The list ---------- */
 
 /*
  * The list sits on the entry dock like a chat: it fills from the bottom, so the
@@ -286,282 +505,43 @@ input::placeholder {
  */
 .content-stack {
   width: min(100%, 760px);
-  min-height: calc(100vh - 3.7rem - env(safe-area-inset-top));
-  min-height: calc(100dvh - 3.7rem - env(safe-area-inset-top));
+  min-height: calc(100vh - var(--head) - env(safe-area-inset-top));
+  min-height: calc(100svh - var(--head) - env(safe-area-inset-top));
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   margin-inline: auto;
   padding: 0.6rem 0.6rem calc(10.75rem + env(safe-area-inset-bottom));
-  padding-top: 38vh;
 }
 
-.recent-out-section {
-  margin-bottom: 1rem;
+/* Room above a long list lets its top card scroll down into thumb reach. */
+.app-shell-busy .content-stack {
+  padding-top: 38vh;
 }
 
 .section-heading {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.5rem;
+  margin: 0 0.35rem 0.45rem;
+  color: #fff;
 }
 
 .section-heading h2 {
-  margin: 0.08rem 0 0;
-  font-size: 1.1rem;
-  letter-spacing: -0.025em;
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
 }
 
 .section-count {
-  color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-.front-counts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.5rem;
-}
-
-.count-stepper {
-  height: 2.75rem;
-  display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
-  align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--surface-soft);
-}
-
-.count-stepper button {
-  height: 100%;
-  border: 0;
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--ink);
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-.count-stepper-value {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-}
-
-.count-stepper-value strong {
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-
-.count-stepper-value small {
-  margin-top: 0.1rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-.stepper {
-  min-height: 58px;
-  display: grid;
-  grid-template-columns: 1fr 48px 38px 48px;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.stepper-label {
-  font-weight: 700;
-}
-
-.stepper button {
-  min-width: 48px;
-  min-height: 48px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-.stepper strong {
-  text-align: center;
-  font-size: 1.05rem;
-}
-
-.field-label {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 0.38rem;
-  font-size: 0.78rem;
-  font-weight: 750;
-}
-
-.field-label span {
-  color: var(--muted);
-  font-weight: 650;
-}
-
-.text-input {
-  width: 100%;
-  min-height: 52px;
-  padding: 0.72rem 0.8rem;
-  border: 1px solid var(--field-line);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 16px;
-}
-
-.text-input:focus {
-  border-color: var(--teal);
-}
-
-.commit-family-button {
-  width: 100%;
-  height: 3rem;
-  padding: 0 0.4rem;
-  border: 0;
-  border-radius: 12px;
-  background: var(--teal-fill);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
-}
-
-.commit-overflow {
-  background: var(--amber);
-  color: var(--ink);
-}
-
-.commit-blocked {
-  background: var(--coral-fill);
-  color: #fff;
-}
-
-.commit-recorded {
-  background: #176b58;
-  color: #fff;
-  box-shadow: inset 0 0 0 2px var(--aqua);
-}
-
-.operating-section {
-  padding-top: 0.35rem;
-}
-
-/*
- * Fixed entry dock. Its parts have fixed heights so the notice lane sits at a
- * known offset: 6.95rem from the bottom (gap + steppers + gap + entry row +
- * bottom padding), with the lane itself 2.5rem tall.
- */
-.entry-dock {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 40;
-  width: min(100%, 760px);
-  display: grid;
-  gap: 0.4rem;
-  margin-inline: auto;
-  padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  border-radius: 16px 16px 0 0;
-  background: var(--surface);
-  box-shadow: 0 -6px 18px var(--page-shadow);
-}
-
-/* The clothing field and ENTER share a row; ENTER keeps the thumb side. */
-.dock-entry-row {
-  height: 3rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(8.75rem, 44%);
-  gap: 0.4rem;
-}
-
-.entry-dock .visual-input {
-  height: 3rem;
-  min-height: 0;
-  padding: 0.4rem 0.65rem;
-  font-size: 16px;
-}
-
-.dock-lane {
-  height: 2.5rem;
-}
-
-.dock-lane-idle {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.next-due {
-  height: 100%;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 0.65rem;
-  border: 1px solid var(--teal);
-  border-radius: 10px;
-  background: var(--green-soft);
-  color: var(--ink);
-}
-
-.next-due > span:first-child {
-  color: var(--teal);
-  font-size: 0.78rem;
-  font-weight: 750;
-  letter-spacing: 0.01em;
-}
-
-.next-due strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.next-due > em {
-  text-align: right;
-  font-size: 0.82rem;
-  font-style: normal;
-  font-weight: 750;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-/* Overdue also gets a dark edge, so it differs from on-time in greyscale too. */
-.next-due-overdue {
-  border: 2px solid var(--amber-strong);
-  background: var(--amber-soft);
-}
-
-.next-due-overdue > span:first-child {
-  color: var(--ink);
 }
 
 .family-list {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.6rem;
 }
 
 /*
@@ -571,27 +551,35 @@ input::placeholder {
  */
 .family-card {
   display: grid;
-  grid-template-columns: 3.8rem minmax(0, 1fr) 4.4rem;
+  grid-template-columns: 3.9rem minmax(0, 1fr) 4.2rem;
   grid-auto-flow: row dense;
   gap: 0.55rem;
   padding: 0.5rem;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--surface);
-  box-shadow: 0 1px 3px rgba(7, 30, 36, 0.06);
+  animation: card-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Overdue: tinted card, dark amber edge and solid amber timer. */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1.4rem) scale(0.96);
+  }
+}
+
+/* Overdue: tinted card, bright amber edge and solid amber timer. */
 .family-card-due {
   /* The thicker edge comes out of the padding, so the card keeps its size. */
   padding: calc(0.5rem - 1px);
-  border: 2px solid var(--amber-strong);
+  border: 2px solid var(--amber-line);
   background: var(--amber-soft);
 }
 
 .family-card-next {
-  outline: 2px solid var(--aqua);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+  box-shadow: var(--glow);
 }
 
 .family-card > .stale-entry-flag {
@@ -618,62 +606,41 @@ input::placeholder {
 .family-card:has(.family-editor[open]) > .out-button {
   grid-column: 2 / -1;
   min-height: 3rem;
+  flex-direction: row;
+  gap: 0.5rem;
 }
 
-.family-details {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-/* The adult/child breakdown always has its own line, so a card never changes height. */
-.family-id-line {
-  display: block;
-}
-
-.family-id {
-  margin-right: 0.4rem;
-  font-size: 0.85rem;
-  font-weight: 750;
-}
-
-.family-pax {
-  display: block;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
+/* A dial that empties as the family's time runs down. */
 .timer-pill {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  padding: 0.3rem 0.2rem;
-  border-radius: 14px;
-  background: linear-gradient(
-    to top,
-    rgba(11, 116, 107, 0.2) var(--used, 0%),
-    var(--surface-soft) var(--used, 0%)
-  );
-  color: var(--ink);
+  justify-content: center;
+  color: var(--text);
   text-align: center;
 }
 
 .timer-pill strong {
-  font-size: 1.55rem;
-  font-weight: 800;
+  width: 3.6rem;
+  height: 3.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--surface) 0 1.44rem, transparent 1.48rem),
+    conic-gradient(var(--line) var(--used, 0%), var(--accent) 0);
+  font-size: 1.45rem;
+  font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .timer-pill span {
-  margin-top: 0.15rem;
-  font-size: 0.66rem;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  line-height: 1;
   white-space: nowrap;
 }
 
@@ -683,9 +650,10 @@ input::placeholder {
   text-transform: lowercase;
 }
 
-.timer-due {
-  border: 2px solid var(--amber-strong);
+.timer-due strong {
   background: var(--amber);
+  box-shadow: 0 0 16px rgba(255, 171, 31, 0.55);
+  color: var(--ink);
 }
 
 .stale-entry-flag {
@@ -695,15 +663,55 @@ input::placeholder {
   justify-content: space-between;
   gap: 0.25rem 0.75rem;
   margin: 0;
-  padding: 0.4rem 0.6rem;
-  border-left: 4px solid var(--amber-strong);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--due-overdue);
-  font-size: 0.8rem;
-  font-weight: 750;
-  letter-spacing: 0.025em;
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  background: var(--amber);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
   line-height: 1.2;
+}
+
+.family-details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+/* The adult/child breakdown always has its own line, so a card never changes height. */
+.family-id-line {
+  position: relative;
+  display: block;
+  min-height: 2.2rem;
+  padding-left: 1.95rem;
+  line-height: 1.2;
+}
+
+.family-mark {
+  position: absolute;
+  top: 0;
+  left: -0.35rem;
+  width: 2.15rem;
+  height: 2.15rem;
+  overflow: hidden;
+}
+
+.family-card-due .shade {
+  --rim: var(--amber);
+}
+
+.family-id {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.family-pax {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .family-times {
@@ -712,9 +720,9 @@ input::placeholder {
   justify-content: start;
   align-items: baseline;
   gap: 0.6rem;
-  color: var(--ink);
+  color: var(--muted);
   font-size: 0.9rem;
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.2;
 }
 
@@ -740,30 +748,70 @@ input::placeholder {
   line-clamp: 2;
   padding-right: 2.1rem;
   overflow-wrap: anywhere;
-  color: var(--ink);
-  font-size: 1.02rem;
+  color: var(--text);
+  font-size: 1.08rem;
   font-weight: 700;
   line-height: 1.2;
 }
 
 .visual-missing {
   color: var(--muted);
-  font-style: italic;
   font-weight: 600;
 }
 
+.out-button {
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  padding: 0;
+  border: 1px solid var(--coral-line);
+  border-radius: 8px;
+  background: var(--red-soft);
+  color: var(--coral-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.out-button:active {
+  background: var(--coral-deep);
+  transform: scale(0.95);
+}
+
+.empty-state {
+  min-height: 106px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  color: #fff;
+  text-align: center;
+}
+
+.empty-state strong {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- Editing a family ---------- */
+
 .family-editor {
   min-width: 0;
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 10rem;
   scroll-margin-bottom: calc(11rem + env(safe-area-inset-bottom));
 }
 
 .family-editor summary {
   position: relative;
   display: block;
-  padding: 0.1rem 0;
+  border-radius: 10px;
   cursor: pointer;
-  color: var(--ink);
+  color: var(--text);
   list-style: none;
 }
 
@@ -775,28 +823,30 @@ input::placeholder {
   position: absolute;
   top: 0;
   right: 0;
-  width: 1.75rem;
-  height: 1.5rem;
+  width: 1.8rem;
+  height: 1.8rem;
   display: grid;
   place-items: center;
-  border: 1.5px solid var(--field-line);
-  border-radius: 7px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.family-card-due .edit-cue {
   background: var(--surface);
-  color: var(--muted);
 }
 
 .edit-cue-open {
   width: auto;
-  padding: 0 0.5rem;
-  color: var(--ink);
-  font-size: 0.75rem;
+  padding: 0 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
 .family-editor[open] summary {
   margin-bottom: 0.55rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--line);
 }
 
 .editor-body {
@@ -810,36 +860,69 @@ input::placeholder {
   gap: 0.2rem;
 }
 
+.stepper,
 .time-limit-editor {
   min-height: 54px;
   display: grid;
-  grid-template-columns: minmax(62px, 1fr) 44px minmax(62px, auto) 44px;
+  grid-template-columns: minmax(0, 1fr) 48px 3.6rem 48px;
   align-items: center;
-  gap: 0.3rem;
-  padding-top: 0.15rem;
-  border-top: 1px solid var(--line);
+  gap: 0.35rem;
 }
 
+.stepper-label,
 .time-limit-editor > span {
-  font-size: 0.76rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
 
+.stepper button,
 .time-limit-editor button {
-  min-width: 44px;
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
+  height: 48px;
+  border: 0;
+  border-radius: 8px;
   background: var(--surface-soft);
-  color: var(--ink);
-  font-size: 1.2rem;
-  font-weight: 750;
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
+.stepper strong,
 .time-limit-editor strong {
   text-align: center;
-  font-size: 0.76rem;
+  font-size: 1.1rem;
+  font-weight: 700;
   white-space: nowrap;
+}
+
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: -0.3rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.field-label span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.text-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.72rem 0.8rem;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.text-input:focus {
+  border-color: var(--accent);
 }
 
 .editor-actions {
@@ -851,63 +934,33 @@ input::placeholder {
 .cancel-correction,
 .save-correction {
   min-height: 50px;
-  border-radius: 12px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.025em;
+  border: 0;
+  border-radius: 15px;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 .cancel-correction {
-  border: 1px solid var(--line);
   background: var(--surface-soft);
-  color: var(--ink);
+  color: var(--text);
 }
 
 .save-correction {
-  border: 0;
-  background: var(--teal-fill);
+  background: var(--accent-fill);
   color: #fff;
 }
 
-.out-button {
-  min-height: 44px;
-  padding: 0;
-  border: 1.5px solid #eba39e;
-  border-radius: 14px;
-  background: var(--red-soft);
-  color: var(--coral-dark);
-  font-size: 1.05rem;
-  font-weight: 750;
-  letter-spacing: 0.01em;
-}
+/* ---------- Checked out ---------- */
 
-.empty-state {
-  min-height: 106px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  border: 2px dashed var(--line);
-  border-radius: 16px;
-  color: var(--muted);
-}
-
-.empty-state strong {
-  color: var(--teal);
-  font-size: 1.05rem;
-  letter-spacing: 0.01em;
+.recent-out-section {
+  margin: 0 0 0.85rem;
 }
 
 .recent-out-section details {
   overflow: hidden;
+  border-radius: 18px;
   border: 1px solid var(--line);
-  border-radius: 16px;
   background: var(--surface);
-}
-
-.operating-section .recent-out-section {
-  margin: 0 0 0.85rem;
 }
 
 .recent-out-section summary {
@@ -916,9 +969,15 @@ input::placeholder {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 0.75rem;
-  padding: 0.75rem 0.9rem;
+  padding: 0.6rem 0.9rem;
   cursor: pointer;
   list-style: none;
+}
+
+.recent-out-section summary:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+  box-shadow: none;
 }
 
 .recent-out-section summary::-webkit-details-marker {
@@ -929,13 +988,12 @@ input::placeholder {
   grid-column: 2;
   grid-row: 1 / 3;
   content: "+";
-  color: var(--teal);
-  font-size: 1.3rem;
-  font-weight: 750;
+  font-size: 1.6rem;
+  font-weight: 700;
 }
 
 .recent-out-section details[open] summary::after {
-  content: "-";
+  content: "−";
 }
 
 .recent-out-section summary > span {
@@ -945,46 +1003,38 @@ input::placeholder {
 }
 
 .recent-out-section summary strong {
-  font-size: 0.88rem;
-  letter-spacing: 0.015em;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .recent-out-section summary em {
-  min-width: 24px;
-  padding: 0.18rem 0.42rem;
+  min-width: 1.5rem;
+  padding: 0.1rem 0.42rem;
   border-radius: 999px;
   background: var(--surface-soft);
-  color: var(--ink);
   text-align: center;
-  font-size: 0.68rem;
+  font-size: 0.82rem;
   font-style: normal;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .recent-out-section summary small {
-  margin-top: 0.18rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .recent-out-list {
   display: grid;
   gap: 0.55rem;
-  padding: 0 0.75rem 0.75rem;
-  border-top: 1px solid var(--line);
+  padding: 0.1rem 0.6rem 0.6rem;
 }
 
 .recent-out-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.48rem;
-  padding: 0.72rem 0.15rem 0.15rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.recent-out-card:last-child {
-  border-bottom: 0;
+  gap: 0.45rem;
+  padding: 0.7rem;
+  border-radius: 8px;
+  background: var(--surface-soft);
 }
 
 .recent-out-main {
@@ -997,18 +1047,17 @@ input::placeholder {
 .recent-out-main > div {
   display: flex;
   flex-direction: column;
-  gap: 0.12rem;
 }
 
 .recent-out-main > div > strong {
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: 1.05rem;
+  font-weight: 700;
 }
 
 .recent-out-main span,
 .recent-out-times {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
@@ -1016,11 +1065,10 @@ input::placeholder {
   min-width: 0;
   overflow: hidden;
   margin: 0;
-  color: var(--ink);
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
 
@@ -1034,169 +1082,226 @@ input::placeholder {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.48rem;
-  margin-top: 0.12rem;
 }
 
 .restore-button,
-.delete-recent-button {
+.delete-recent-button,
+.delete-all-recent-button {
   min-height: 48px;
-  border-radius: 11px;
-  font-size: 0.85rem;
-  font-weight: 750;
-  letter-spacing: 0.01em;
-}
-
-.out-button:active {
-  background: #ffcfca;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 /* Restoring is the reason this panel exists, so it is the stronger button. */
 .restore-button {
   border: 0;
-  background: var(--teal-fill);
+  background: var(--accent-fill);
   color: #fff;
 }
 
 .delete-recent-button {
-  border: 1px solid var(--coral);
+  border: 1px solid var(--coral-line);
   background: transparent;
-  color: var(--coral-dark);
+  color: var(--coral-text);
 }
 
 .delete-all-recent-button {
-  width: calc(100% - 1.5rem);
-  min-height: 48px;
-  margin: 0 0.75rem 0.75rem;
-  border: 1px solid var(--coral);
-  border-radius: 11px;
-  background: transparent;
-  color: var(--coral-dark);
-  font-size: 0.85rem;
-  font-weight: 750;
-  letter-spacing: 0.01em;
-}
-
-.guest-screen {
-  min-height: 100vh;
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: calc(1.25rem + env(safe-area-inset-top)) 1rem
-    calc(1.25rem + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, var(--header) 0 34%, var(--page) 34% 100%);
-}
-
-.guest-card {
-  width: min(100%, 390px);
-  padding: 1.35rem;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--surface);
-  box-shadow: 0 16px 42px var(--page-shadow);
-  text-align: center;
-}
-
-.guest-card .brand-mark {
-  margin: 0 auto 0.8rem;
-}
-
-.guest-kicker {
-  color: var(--teal);
-  font-size: 0.9rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-
-.guest-card h1 {
-  margin: 0.32rem 0 0.4rem;
-  font-size: 1.6rem;
-  letter-spacing: 0.01em;
-}
-
-.guest-card > p {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.guest-card .guest-pin-hint {
-  width: fit-content;
-  margin: 0.85rem auto 0;
-  padding: 0.48rem 0.75rem;
-  border: 1px solid var(--teal);
-  border-radius: 999px;
-  background: var(--green-soft);
-  color: var(--teal-fill);
-  font-size: 0.78rem;
-  font-weight: 750;
-  letter-spacing: 0.01em;
-}
-
-.guest-pin-hint strong {
-  margin-left: 0.28rem;
-  font-size: 0.92rem;
-  letter-spacing: 0.01em;
-}
-
-.guest-form {
-  display: grid;
-  gap: 0.55rem;
-  margin-top: 1.25rem;
-  text-align: left;
-}
-
-.guest-form label {
-  font-size: 0.77rem;
-  font-weight: 750;
-}
-
-.guest-pin-input {
-  width: 100%;
-  min-height: 62px;
-  padding: 0.65rem 1rem;
-  border: 1px solid var(--field-line);
-  border-radius: 14px;
-  background: var(--surface-soft);
-  color: var(--ink);
-  text-align: center;
-  font-size: 1.55rem;
-  font-weight: 800;
-  letter-spacing: 0.55em;
-  text-indent: 0.55em;
-}
-
-.guest-form > button {
-  width: 100%;
-  min-height: 56px;
-  border-radius: 14px;
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-
-.guest-form > button {
-  margin-top: 0.2rem;
+  width: calc(100% - 1.2rem);
+  margin: 0 0.6rem 0.6rem;
   border: 0;
-  background: var(--teal-fill);
-  color: #fff;
+  background: var(--red-soft);
+  color: var(--coral-text);
 }
 
-.guest-error {
-  margin: 0;
-  font-size: 0.76rem;
+/* ---------- Entry dock ---------- */
+
+/*
+ * Fixed entry dock. Its parts have fixed heights so the notice lane sits at a
+ * known offset: 6.95rem from the bottom (gap + steppers + gap + entry row +
+ * bottom padding), with the lane itself 2.5rem tall.
+ */
+.entry-dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  width: min(100%, 760px);
+  display: grid;
+  gap: 0.4rem;
+  margin-inline: auto;
+  padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -10px 34px rgba(4, 2, 10, 0.85);
+}
+
+.front-counts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.4rem;
+}
+
+.count-stepper {
+  height: 2.75rem;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.count-stepper button {
+  height: 2.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.count-stepper button:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text);
+}
+
+.count-stepper button:active:not(:disabled),
+.stepper button:active:not(:disabled) {
+  transform: scale(0.88);
+}
+
+.count-stepper-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.25rem;
+  line-height: 1;
+}
+
+.count-stepper-value strong {
+  font-size: 1.5rem;
   font-weight: 700;
 }
 
-.guest-error {
-  color: var(--coral-dark);
+.count-stepper-value small {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
 }
 
-.guest-card small {
-  display: block;
-  margin-top: 0.9rem;
+/* The clothing field and ENTER share a row; ENTER keeps the thumb side. */
+.dock-entry-row {
+  height: 3rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8.75rem, 46%);
+  gap: 0.4rem;
+}
+
+.entry-dock .visual-input {
+  height: 3rem;
+  min-height: 0;
+  padding: 0.4rem 0.65rem;
+  font-size: 16px;
+}
+
+.commit-family-button {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(100deg, #2b5cf0, var(--accent-fill) 55%, #9a2fe0);
+  box-shadow: var(--glow);
+  color: #fff;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.commit-family-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.commit-overflow {
+  background: var(--amber);
+  color: var(--ink);
+  box-shadow: 0 0 18px rgba(255, 171, 31, 0.45);
+}
+
+.commit-blocked {
+  background: var(--coral-fill);
+  color: #fff;
+  box-shadow: none;
+  font-size: 0.98rem;
+}
+
+.commit-recorded {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: #fff;
+}
+
+.dock-lane {
+  height: 2.5rem;
+}
+
+.dock-lane-idle {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
   color: var(--muted);
-  font-size: 0.68rem;
-  line-height: 1.4;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.next-due {
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.next-due > span:first-child {
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.next-due strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.next-due > em {
+  font-size: 0.88rem;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Overdue is a bright bar with dark text, so it differs from on-time in greyscale too. */
+.next-due-overdue {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.next-due-overdue > span:first-child {
+  color: var(--ink);
 }
 
 /* Sits exactly over the dock's NEXT DUE lane, so it never covers a button. */
@@ -1213,29 +1318,38 @@ input::placeholder {
   justify-content: space-between;
   gap: 0.6rem;
   margin-inline: auto;
-  padding: 0.15rem 0.2rem 0.15rem 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
-  background: #17383f;
+  padding: 0.15rem 0.2rem 0.15rem 0.95rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: #2a1a57;
   color: #fff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.2;
+  animation: toast-in 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem) scale(0.97);
+  }
 }
 
 .toast-error {
-  background: #862f2c;
+  border-color: var(--coral-line);
+  background: var(--coral-deep);
 }
 
 .toast button {
   min-width: 52px;
   min-height: 2.2rem;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 10px;
-  background: transparent;
-  color: #fff;
-  font-weight: 800;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
 }
 
 /* Two slow pulses, well under the three-per-second flicker limit. */
@@ -1243,7 +1357,7 @@ input::placeholder {
   position: fixed;
   inset: 0;
   z-index: 60;
-  border: 10px solid var(--amber);
+  border: 12px solid var(--amber);
   pointer-events: none;
   animation: due-flash 1.4s ease-in-out 2 both;
 }
@@ -1259,6 +1373,8 @@ input::placeholder {
   }
 }
 
+/* ---------- Confirmations ---------- */
+
 .confirm-overlay {
   position: fixed;
   inset: 0;
@@ -1270,39 +1386,46 @@ input::placeholder {
   background: var(--overlay);
 }
 
+/* --edge is the sheet's meaning: red leaves or removes, amber is over 15, violet is safe. */
 .confirm-dialog {
+  --edge: var(--coral-line);
+  position: relative;
   width: min(100%, 520px);
-  padding: 1.1rem 1rem calc(1rem + env(safe-area-inset-bottom));
-  border-top: 5px solid var(--coral);
-  border-radius: 20px 20px 0 0;
+  padding: 1.3rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  border-top: 3px solid var(--edge);
+  border-radius: 14px 14px 0 0;
   background: var(--surface);
-  box-shadow: 0 -14px 40px var(--page-shadow);
+  box-shadow: 0 -8px 44px -6px var(--edge);
+  color: var(--text);
+  text-align: left;
+  animation: sheet-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
-.confirm-dialog-delete {
-  border-top-color: var(--coral);
+@keyframes sheet-in {
+  from {
+    transform: translateY(2.5rem);
+  }
+}
+
+.confirm-dialog-overflow {
+  --edge: var(--amber);
+}
+
+.confirm-dialog-safe {
+  --edge: var(--accent);
 }
 
 .confirm-dialog h2 {
   margin: 0;
-  font-size: 1.35rem;
-  letter-spacing: -0.01em;
+  font-size: 1.6rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
 }
 
 .confirm-dialog p {
-  margin: 0.5rem 0 1rem;
-  color: var(--ink);
-  font-size: 1rem;
+  margin: 0.5rem 0 1.1rem;
+  font-size: 1.05rem;
   line-height: 1.45;
-}
-
-/* Above 15: amber edge and heading, body left readable. */
-.confirm-dialog-overflow {
-  border-top-color: var(--amber-strong);
-}
-
-.confirm-dialog-overflow h2 {
-  color: var(--due-overdue);
 }
 
 .confirm-dialog-overflow .confirm-yes {
@@ -1310,13 +1433,31 @@ input::placeholder {
   color: var(--ink);
 }
 
-/* Safe, reversible confirmations get a teal YES; red stays for OUT and deletes. */
-.confirm-dialog-safe {
-  border-top-color: var(--teal);
+/* Safe, reversible confirmations get a violet YES; red stays for OUT and deletes. */
+.confirm-dialog-safe .confirm-yes {
+  background: var(--accent-fill);
 }
 
-.confirm-dialog-safe .confirm-yes {
-  background: var(--teal-fill);
+.family-stand {
+  position: absolute;
+  right: 0.9rem;
+  bottom: calc(100% + 3px);
+  height: 6.6rem;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding-inline: 0.8rem;
+  pointer-events: none;
+}
+
+.family-stand span {
+  width: 5.6rem;
+  margin-inline: -1rem;
+  animation: rise 520ms cubic-bezier(0.16, 0.9, 0.3, 1) 80ms both;
+}
+
+.family-stand .stand-child {
+  width: 3.9rem;
 }
 
 .confirm-actions {
@@ -1326,122 +1467,181 @@ input::placeholder {
 }
 
 .confirm-actions button {
-  min-height: 56px;
-  border-radius: 13px;
-  font-size: 1rem;
-  font-weight: 750;
-  letter-spacing: 0.01em;
+  min-height: 58px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.confirm-actions button:active {
+  transform: scale(0.97);
 }
 
 .confirm-no {
-  border: 1px solid var(--line);
   background: var(--surface-soft);
-  color: var(--ink);
+  color: var(--text);
 }
 
 .confirm-yes {
-  border: 0;
   background: var(--coral-fill);
   color: #fff;
 }
 
-.loading-screen {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 1rem;
-  text-align: center;
-}
+/* ---------- Staff PIN and opening screens ---------- */
 
-.brand-mark {
-  width: 66px;
-  height: 66px;
-  display: grid;
-  place-items: center;
-  border-radius: 20px;
-  background: var(--header);
-  color: var(--aqua);
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-
-.loading-screen h1 {
-  margin: 0.25rem 0 0;
-  font-size: 1.35rem;
-  letter-spacing: 0.01em;
-}
-
-.loading-screen p {
-  max-width: 340px;
-  margin: 0;
-  color: var(--muted);
-}
-
-.loading-screen > button {
-  min-height: 50px;
-  margin-top: 0.5rem;
-  padding: 0.6rem 1.2rem;
-  border: 0;
-  border-radius: 12px;
-  background: var(--teal-fill);
-  color: #fff;
-  font-weight: 750;
-}
-
-.loading-screen .loading-slow {
-  margin-top: 0.5rem;
-  color: var(--ink);
-  font-weight: 700;
-}
-
-/* The start-fresh sheet sits inside the centred loading screen; undo its text rules. */
-.loading-screen .confirm-dialog {
-  text-align: left;
-}
-
-.loading-screen .confirm-dialog p {
-  max-width: none;
-  margin: 0.5rem 0 1rem;
-  color: var(--ink);
-}
-
+.guest-screen,
+.loading-screen,
 .admin-login-screen {
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: linear-gradient(180deg, var(--header) 0 36%, var(--page) 36% 100%);
+  grid-template-rows: minmax(12rem, 46svh) auto;
+  align-content: start;
 }
 
-.admin-login-card {
-  width: min(100%, 410px);
-  padding: 1.4rem;
+.guest-screen > .aura-scene,
+.loading-screen > .aura-scene,
+.admin-login-screen > .aura-scene {
+  --aura: #6f45ff;
+  overflow: clip;
+  border-bottom: 1px solid var(--aura);
+  box-shadow: 0 6px 30px -4px var(--aura);
+}
+
+.guest-card,
+.loading-screen > :not(.aura-scene, .confirm-overlay) {
+  width: min(100% - 2.5rem, 360px);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.guest-card {
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.guest-card h1,
+.loading-screen h1 {
+  margin-block: 0.5rem 0.35rem;
+  font-size: 3.2rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.guest-card > p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.guest-card .guest-pin-hint {
+  width: fit-content;
+  margin: 0.8rem auto 0;
+  padding: 0.35rem 0.9rem;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 6px;
   background: var(--surface);
-  box-shadow: 0 18px 46px var(--page-shadow);
+  font-weight: 700;
+}
+
+.guest-pin-hint strong {
+  margin-left: 0.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.guest-form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  text-align: left;
+}
+
+.guest-form label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.guest-pin-input {
+  width: 100%;
+  min-height: 62px;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+}
+
+.guest-form > button,
+.loading-screen > button {
+  min-height: 56px;
+  margin-top: 0.3rem;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #2b5cf0, var(--accent-fill) 55%, #9a2fe0);
+  box-shadow: var(--glow);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* Dimmed by colour, not opacity, so the label stays readable. */
+.guest-form > button:disabled,
+.admin-login-card button:disabled {
+  background: var(--surface-soft);
+  box-shadow: none;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.guest-error {
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: 12px;
+  background: var(--red-soft);
+  color: var(--coral-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.guest-card small {
+  display: block;
+  margin-top: 1.2rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.loading-screen {
+  grid-auto-rows: min-content;
+}
+
+.loading-screen .loading-slow {
+  margin-top: 0.8rem;
+  font-weight: 700;
+}
+
+/* ---------- Owner dashboard ---------- */
+
+.admin-login-card {
+  width: min(100% - 2.5rem, 400px);
+  margin: 0.6rem auto 2rem;
 }
 
 .admin-login-card > span,
 .admin-live-header > div > span {
-  color: var(--teal);
-  font-size: 0.67rem;
-  font-weight: 950;
-  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .admin-login-card h1 {
   margin: 0.35rem 0 0.5rem;
   font-size: 1.55rem;
   letter-spacing: -0.03em;
-}
-
-.admin-login-card > p {
-  color: var(--muted);
 }
 
 .admin-login-card form {
@@ -1452,7 +1652,7 @@ input::placeholder {
 
 .admin-login-card label {
   font-size: 0.78rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .admin-login-card input {
@@ -1460,8 +1660,8 @@ input::placeholder {
   padding: 0.65rem 0.8rem;
   border: 1px solid var(--field-line);
   border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .admin-login-card form p,
@@ -1470,18 +1670,18 @@ input::placeholder {
   padding: 0.7rem;
   border-radius: 10px;
   background: var(--red-soft);
-  color: var(--coral-dark);
+  color: var(--coral-text);
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .admin-login-card button {
   min-height: 54px;
   border: 0;
-  border-radius: 12px;
-  background: var(--teal-fill);
+  border-radius: 10px;
+  background: linear-gradient(100deg, #2b5cf0, var(--accent-fill) 55%, #9a2fe0);
   color: #fff;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .admin-live-shell {
@@ -1491,20 +1691,41 @@ input::placeholder {
   padding: 1rem 0.8rem calc(2rem + env(safe-area-inset-bottom));
 }
 
+/* The scene here holds everyone on every active phone. */
 .admin-live-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: -1rem -0.8rem 1rem;
-  padding: calc(1.2rem + env(safe-area-inset-top)) 1rem 1.2rem;
-  border-bottom: 4px solid var(--aqua);
-  background: var(--header);
-  color: #fff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 1rem;
+  /* Full-bleed scene: the shell is centred, the header reaches both edges. */
+  margin: -1rem calc(50% - 50vw) 1rem;
+  overflow: clip;
+  padding-top: calc(1rem + env(safe-area-inset-top));
+  --aura: #6f45ff;
+  box-shadow: 0 1px 0 var(--aura), 0 6px 26px -4px var(--aura);
 }
 
-.admin-live-header > div > span {
-  color: var(--aqua);
+.admin-live-header > :not(.aura-scene) {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-live-header > div:first-child {
+  padding-left: max(1rem, 50vw - 474px);
+}
+
+.admin-live-header > button {
+  margin-right: max(1rem, 50vw - 474px);
+}
+
+/* The flames also fill the taller title area above the scene. */
+.admin-live-header .aura-field {
+  height: calc(100% + 11rem);
+}
+
+.admin-live-header > .aura-scene {
+  grid-column: 1 / -1;
+  height: clamp(9rem, 24vh, 13rem);
 }
 
 .admin-live-header h1 {
@@ -1515,8 +1736,7 @@ input::placeholder {
 
 .admin-live-header p {
   margin: 0.28rem 0 0;
-  color: #dbe7e9;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
 }
 
 .admin-live-header button,
@@ -1524,15 +1744,15 @@ input::placeholder {
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border-radius: 10px;
-  font-size: 0.68rem;
-  font-weight: 950;
-  letter-spacing: 0.04em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .admin-live-header button {
-  border: 1px solid #678089;
-  background: var(--header-soft);
-  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(7, 5, 14, 0.78);
+  color: var(--text);
 }
 
 .admin-live-summary {
@@ -1541,9 +1761,9 @@ input::placeholder {
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem;
-  border: 1px solid #9bcfbb;
-  border-radius: 16px;
-  background: var(--green-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
 }
 
 .admin-live-summary > div {
@@ -1553,21 +1773,20 @@ input::placeholder {
 }
 
 .admin-live-summary strong {
-  color: var(--teal-fill);
-  font-size: 2rem;
+  font-size: 2.4rem;
   line-height: 1;
 }
 
 .admin-live-summary span {
-  font-size: 0.72rem;
-  font-weight: 950;
-  letter-spacing: 0.05em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .admin-live-summary button {
-  border: 1px solid var(--teal);
+  border: 1px solid var(--accent);
   background: transparent;
-  color: var(--teal);
+  color: var(--accent);
 }
 
 .admin-live-error {
@@ -1579,6 +1798,7 @@ input::placeholder {
 }
 
 .admin-section-heading {
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1588,7 +1808,7 @@ input::placeholder {
 .admin-section-heading h2 {
   margin: 0;
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .admin-section-heading span {
@@ -1597,8 +1817,8 @@ input::placeholder {
   border-radius: 999px;
   background: var(--surface-soft);
   text-align: center;
-  font-size: 0.72rem;
-  font-weight: 900;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .admin-device-list {
@@ -1609,13 +1829,8 @@ input::placeholder {
 .admin-device-card {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 17px;
+  border-radius: 12px;
   background: var(--surface);
-  box-shadow: 0 6px 18px rgba(7, 30, 36, 0.07);
-}
-
-.admin-device-card.is-active {
-  border-color: #7cc7ad;
 }
 
 .admin-device-heading {
@@ -1635,13 +1850,13 @@ input::placeholder {
 
 .admin-device-label {
   font-size: 1.05rem;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .admin-device-heading strong {
-  color: var(--teal);
-  font-size: 0.65rem;
-  letter-spacing: 0.07em;
+  color: var(--accent);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
 }
 
 .admin-device-card:not(.is-active) .admin-device-heading strong,
@@ -1650,8 +1865,8 @@ input::placeholder {
 }
 
 .admin-device-heading > span {
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .admin-device-stats {
@@ -1680,9 +1895,9 @@ input::placeholder {
 
 .admin-device-stats span {
   color: var(--muted);
-  font-size: 0.6rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .admin-family-list {
@@ -1697,8 +1912,8 @@ input::placeholder {
   gap: 0.45rem 0.8rem;
   padding: 0.7rem;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
+  border-radius: 8px;
+  background: var(--surface);
 }
 
 .admin-family-main,
@@ -1715,8 +1930,8 @@ input::placeholder {
 .admin-family-main span,
 .admin-family-timing span {
   color: var(--muted);
-  font-size: 0.66rem;
-  font-weight: 800;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .admin-family-timing {
@@ -1724,13 +1939,13 @@ input::placeholder {
 }
 
 .admin-family-timing strong {
-  color: var(--teal);
+  color: var(--accent);
   font-size: 0.85rem;
 }
 
-/* Overdue must not share the on-time teal. */
+/* Overdue must not share the on-time violet. */
 .admin-family-row-due {
-  border: 2px solid var(--amber-strong);
+  border: 2px solid var(--amber-line);
   background: var(--amber-soft);
 }
 
@@ -1742,24 +1957,20 @@ input::placeholder {
   grid-column: 1 / -1;
   overflow: hidden;
   margin: 0;
-  color: var(--ink);
+  color: var(--text);
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.75rem;
   font-weight: 700;
 }
 
-.admin-empty-device,
-.admin-zero-state {
-  color: var(--muted);
-}
-
 .admin-empty-device {
+  color: var(--muted);
   margin: 0;
   padding: 1rem;
   text-align: center;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .admin-zero-state {
@@ -1768,113 +1979,76 @@ input::placeholder {
   align-items: center;
   gap: 0.25rem;
   padding: 1.5rem;
-  border: 1px dashed var(--line);
-  border-radius: 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
   text-align: center;
 }
 
 .admin-zero-state strong {
-  color: var(--ink);
   font-size: 0.8rem;
 }
 
 .admin-zero-state span,
 .admin-retention-note {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   line-height: 1.45;
 }
 
 .admin-retention-note {
   max-width: 620px;
   margin: 1.4rem auto 0;
-  color: var(--muted);
+  color: #fff;
   text-align: center;
 }
 
+/* 360-wide phones, common on Android: narrower sides keep DUE clear of OUT. */
 @media (max-width: 380px) {
-  .content-stack {
-    padding-inline: 0.55rem;
-  }
-
-  /* Narrow header: the word sits under the icon so it never reads as "refresh". */
-  .reset-button {
-    width: 3rem;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.05rem;
-    padding: 0;
-  }
-
-  .reset-label {
-    font-size: 0.68rem;
-    line-height: 1;
+  .family-card {
+    grid-template-columns: 3.7rem minmax(0, 1fr) 3.8rem;
+    gap: 0.4rem;
   }
 
   .capacity-row {
-    gap: 0.5rem;
-    padding-inline: 0.75rem;
+    gap: 0.45rem;
+    padding-inline: 0.6rem;
   }
 
   .capacity-number strong {
-    font-size: 2.3rem;
+    font-size: 3rem;
   }
 
   .next-due {
     gap: 0.4rem;
-    padding-inline: 0.6rem;
-  }
-
-  .next-due > span:first-child {
-    font-size: 0.62rem;
+    padding-inline: 0.65rem;
   }
 
   .dock-entry-row {
-    grid-template-columns: minmax(0, 1fr) minmax(8.25rem, 46%);
+    grid-template-columns: minmax(0, 1fr) minmax(8.4rem, 48%);
   }
 
   .commit-family-button {
-    font-size: 0.92rem;
+    font-size: 1rem;
+  }
+
+  .count-stepper-value small {
+    font-size: 0.76rem;
   }
 }
 
-/* 360-wide phones, common on Android: narrower sides keep DUE clear of OUT. */
-@media (max-width: 374px) {
-  .family-card {
-    grid-template-columns: 3.4rem minmax(0, 1fr) 4rem;
-    gap: 0.45rem;
-  }
-
-  .timer-pill strong {
-    font-size: 1.4rem;
-  }
-
-  .timer-pill span {
-    font-size: 0.6rem;
-  }
-}
-
-/* 320-wide phones: tighter columns, and IN and DUE on two lines. */
+/* 320-wide phones: tighter columns, and only DUE on the time line. */
 @media (max-width: 340px) {
   .spaces-card {
-    min-width: 5.25rem;
+    min-width: 4.4rem;
     padding-inline: 0.4rem;
   }
 
-  .reset-button {
-    padding-inline: 0.5rem;
+  .capacity-number {
+    gap: 0.3rem;
   }
 
-  .family-card {
-    grid-template-columns: 3.4rem minmax(0, 1fr) 3.9rem;
-    gap: 0.4rem;
-  }
-
-  .timer-pill strong {
-    font-size: 1.4rem;
-  }
-
-  .timer-pill span {
-    font-size: 0.6rem;
+  .capacity-number strong {
+    font-size: 2.5rem;
   }
 
   .family-times {
@@ -1885,6 +2059,19 @@ input::placeholder {
   .family-times span:first-child {
     display: none;
   }
+
+  .count-stepper {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+  }
+
+  .visual-input::placeholder {
+    font-size: 0.84rem;
+  }
+}
+
+/* Editing needs the room more than the picture does. */
+.app-shell:has(.family-editor[open]) {
+  --head: 9rem;
 }
 
 /* On short phones an open editor needs the whole screen; ENTER returns on Close or Save. */
@@ -1903,6 +2090,18 @@ input::placeholder {
   }
 }
 
+/* Sideways phones: the count alone, no picture. */
+@media (max-height: 480px) {
+  .app-shell,
+  .app-shell:has(.family-editor[open]) {
+    --head: 4rem;
+  }
+
+  .status-header .aura-scene {
+    display: none;
+  }
+}
+
 @media (min-width: 680px) {
   .content-stack {
     padding-inline: 1rem;
@@ -1914,7 +2113,7 @@ input::placeholder {
   }
 
   .confirm-dialog {
-    border-radius: 20px;
+    border-radius: 28px;
   }
 
   .admin-device-list {
@@ -1928,6 +2127,7 @@ input::placeholder {
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { AdminLiveDevice, LiveFamilyRecord } from "../live-view-core";
+import { AuraScene } from "../aura-scene";
 import { formatClock, formatMinutesOver } from "../time-format";
 
 type AdminAuthState = "checking" | "locked" | "ready";
@@ -177,6 +178,15 @@ export default function AdminLiveView() {
 
   const activePax = activeDevices.reduce((total, device) => total + devicePax(device), 0);
 
+  // Every phone numbers its own families, so the device keeps the IDs apart.
+  const auraFamilies = activeDevices.flatMap((device) =>
+    device.insideFamilies.map((family) => ({
+      ...family,
+      id: `${device.deviceId}-${family.id}`,
+      overdue: isOverdue(family, now),
+    })),
+  );
+
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!password) return;
@@ -209,6 +219,7 @@ export default function AdminLiveView() {
   if (authState !== "ready") {
     return (
       <main className="admin-login-screen">
+        <AuraScene families={[]} />
         <section className="admin-login-card">
           <span>PRIVATE OWNER ACCESS</span>
           <h1>PLAY POT LIVE VIEW</h1>
@@ -246,6 +257,7 @@ export default function AdminLiveView() {
         <button type="button" onClick={() => void handleLogout()}>
           LOG OUT
         </button>
+        <AuraScene families={auraFamilies} />
       </header>
 
       <section className="admin-live-summary" aria-live="polite">
