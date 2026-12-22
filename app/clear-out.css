@@ -1,0 +1,183 @@
+/*
+ * The Reset animations. clear-out.tsx copies the screen into .clear-out and moves
+ * the copies; this file only holds what they look like. The layer sits above the
+ * list and below the entry dock, and never takes a tap.
+ */
+.clear-out {
+  position: fixed;
+  z-index: 35;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+
+.clear-out .clear-copy,
+.clear-out .clear-copy *,
+.clear-out .clear-copy *::before,
+.clear-out .clear-copy *::after {
+  animation: none;
+  transition: none;
+}
+
+/* "All clear" waits until the cards are on their way. */
+body:has(> .clear-out) .empty-state {
+  animation: clear-reveal 450ms ease-out 550ms both;
+}
+
+@keyframes clear-reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The real pot, now empty, shows through its copy. */
+.clear-out > .pot-scene::before {
+  display: none;
+}
+
+/* ---------- Jolly ---------- */
+
+.confetti {
+  position: absolute;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--piece);
+}
+
+.confetti-0 {
+  --piece: #ff9fd0;
+}
+
+.confetti-1 {
+  --piece: #d6f35c;
+  border-radius: 50%;
+}
+
+.confetti-2 {
+  --piece: #b59cff;
+}
+
+.confetti-3 {
+  --piece: #ffc02e;
+  border-radius: 50%;
+}
+
+.confetti-4 {
+  --piece: #45dfca;
+}
+
+/* ---------- Quiet ---------- */
+
+.clear-shard {
+  overflow: hidden;
+  background: var(--page);
+  will-change: transform;
+}
+
+.clear-glint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.clear-glint polygon {
+  fill: #cdb9ff;
+  stroke: #f1eaff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.clear-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--x) var(--y), #fff, rgba(177, 140, 255, 0.55) 30%, transparent 70%);
+}
+
+/* Mirror flower, water moon: seen, but never touched. */
+.clear-moon {
+  position: absolute;
+  width: 11rem;
+  height: 11rem;
+  margin: -5.5rem 0 0 -5.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(233, 226, 255, 0.5) 0 34%, rgba(160, 130, 255, 0.2) 36%, transparent 70%);
+  box-shadow: 0 0 0 1.4rem rgba(190, 170, 255, 0.05), 0 0 0 1.5rem rgba(210, 195, 255, 0.22),
+    0 0 0 3.4rem rgba(190, 170, 255, 0.03), 0 0 0 3.5rem rgba(210, 195, 255, 0.12);
+}
+
+/* ---------- Breezy ---------- */
+
+/* The breeze crosses each card from left to right. */
+.clear-out .clear-copy.clear-breeze {
+  -webkit-mask: linear-gradient(100deg, transparent 40%, #000 60%) 0 0 / 300% 100% no-repeat;
+  mask: linear-gradient(100deg, transparent 40%, #000 60%) 0 0 / 300% 100% no-repeat;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  animation: clear-breeze 1000ms ease-in-out var(--late, 0ms) both;
+}
+
+@keyframes clear-breeze {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+    transform: translateX(22px) rotate(0.6deg);
+  }
+}
+
+.petal {
+  position: absolute;
+  width: 1rem;
+  height: 1.15rem;
+  border-radius: 90% 10% 80% 30%;
+  background: linear-gradient(135deg, var(--pale), var(--petal));
+}
+
+.petal-0 {
+  --petal: #f27ba2;
+  --pale: #ffd3df;
+}
+
+.petal-1 {
+  --petal: #c08ae0;
+  --pale: #ecd6f8;
+}
+
+.petal-2 {
+  --petal: #f0525a;
+  --pale: #ffb3a8;
+}
+
+.petal-3 {
+  --petal: #ffd98a;
+  --pale: #ffffff;
+}
+
+.petal-4 {
+  --petal: #f7a8bd;
+  --pale: #fff0f4;
+}
+
+/* ---------- Bubbly ---------- */
+
+.clear-beast .fig-art {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.clear-bubble {
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fff 0 12%, rgba(255, 255, 255, 0.18) 16%);
+}

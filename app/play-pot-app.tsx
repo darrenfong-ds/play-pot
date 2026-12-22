@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { playClearOut } from "./clear-out";
 import { ConfirmDialog } from "./confirm-dialog";
 import { confirmationArmed } from "./confirmation-guard";
 import { FamilyArt, FamilyBadge, Scene, ThemeSwitch, type SceneFamily } from "./theme";
@@ -1278,6 +1279,8 @@ export default function PlayPotApp() {
         : { tone: "error", message: "Reset not saved: this phone could not save it. Try again." },
     );
     if (saved) {
+      // The families are still on screen until React draws the empty list.
+      playClearOut();
       setCustomAdults(1);
       setCustomChildren(1);
       setVisual("");
