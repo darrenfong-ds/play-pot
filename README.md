@@ -3,15 +3,19 @@
 A mobile web app I built to replace manual session tracking at the Play Pot area of **Children's Museum Singapore**, where I work on the front line. It has been piloted by the front-line team on shift since **August 2026**.
 
 <p>
-  <img src="docs/screenshots/01-inside-now.png" width="240" alt="Staff phone in the dark aura theme: 12 of 15 people inside, family timers sorted by due time, one family 2 minutes over highlighted in amber" />
+  <img src="docs/screenshots/01-inside-now-jolly.png" width="240" alt="Staff phone in the Jolly theme, a bright blue pot of characters: 12 of 15 people inside, family timers sorted by due time, one family 2 minutes over highlighted in amber" />
   &nbsp;
-  <img src="docs/screenshots/01-inside-now-theme-1.png" width="240" alt="The same screen in the bright blue pot theme" />
+  <img src="docs/screenshots/01-inside-now-quiet.png" width="240" alt="The same screen in the Quiet theme: dark silhouettes in front of violet flames, one of them lit up" />
   &nbsp;
-  <img src="docs/screenshots/02-over-capacity-confirm.png" width="240" alt="Entry above the normal capacity of 15 asks for a second confirmation" />
+  <img src="docs/screenshots/01-inside-now-breezy.png" width="240" alt="The same screen in the Breezy theme: a porcelain pot of flowers on Peranakan tiles, with larger small print" />
 </p>
-<img src="docs/screenshots/03-owner-dashboard.png" width="640" alt="Owner's view-only live dashboard showing each staff phone's families, headcount and timers" />
+<p>
+  <img src="docs/screenshots/02-over-capacity-confirm.png" width="240" alt="Entry above the normal capacity of 15 asks for a second confirmation" />
+  &nbsp;
+  <img src="docs/screenshots/03-owner-dashboard.png" width="500" alt="Owner's view-only live dashboard showing each staff phone's families, headcount and timers" />
+</p>
 
-<sub>Screenshots use made-up demo families. Each phone can switch between three themes.</sub>
+<sub>Screenshots use made-up demo families. Each phone can switch between three themes: Jolly, Quiet and Breezy.</sub>
 
 ## The problem
 
