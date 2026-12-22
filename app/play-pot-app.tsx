@@ -1553,7 +1553,6 @@ export default function PlayPotApp() {
       </header>
 
       <div className="content-stack">
-        <ThemeSwitch />
         <section className="operating-section" aria-labelledby="inside-title">
           {recentlyOut.length ? (
             <section
@@ -1635,6 +1634,7 @@ export default function PlayPotApp() {
 
           <div className="section-heading">
             <h2 id="inside-title">Inside now</h2>
+            <ThemeSwitch />
             <span className="section-count">{familyCount}</span>
           </div>
 

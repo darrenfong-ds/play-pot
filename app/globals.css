@@ -337,16 +337,9 @@ input::placeholder {
 
 /* ---------- Count, spaces, reset ---------- */
 
-/*
- * --head is the scene's height. It takes whatever the cards and dock leave, so a
- * quiet shift has a big picture and a busy one makes room for the list.
- */
+/* --head is the scene's height. It never changes, so the list keeps the rest of the screen. */
 .app-shell {
-  --head: clamp(
-    9rem,
-    calc(100svh - 17.9rem - var(--families) * 6.4rem - var(--records) * 4.6rem),
-    26rem
-  );
+  --head: 9rem;
   min-height: 100vh;
 }
 
@@ -498,7 +491,7 @@ input::placeholder {
 
 /* ---------- Theme switch ---------- */
 
-/* Sits in the spare room above the list, well away from ENTER and OUT. */
+/* Shares the list heading's line, well away from ENTER and OUT. */
 .theme-switch {
   display: flex;
   align-self: center;
@@ -511,12 +504,9 @@ input::placeholder {
   background: rgba(255, 255, 255, 0.12);
 }
 
-.content-stack > .theme-switch {
-  margin-block: 0.4rem auto;
-}
-
-.content-stack > .operating-section {
-  margin-top: 0.6rem;
+.section-heading .theme-switch {
+  margin: 0;
+  padding: 0.15rem;
 }
 
 .theme-switch button {
@@ -535,11 +525,22 @@ input::placeholder {
   color: #1a1440;
 }
 
+.section-heading h2,
+.theme-switch button {
+  white-space: nowrap;
+}
+
+.section-heading .theme-switch button {
+  min-height: 2.25rem;
+  padding: 0 0.6rem;
+  font-size: 0.78rem;
+}
+
 /* ---------- The list ---------- */
 
 /*
- * The list sits on the entry dock like a chat: it fills from the bottom, so the
- * family due next is directly above ENTER. The bottom padding is the dock
+ * The list starts right under the scene. A long one opens scrolled to its end, so
+ * the family due next is directly above ENTER. The bottom padding is the dock
  * (9.85rem) plus a small gap, and also clears the notice lane inside it.
  */
 .content-stack {
@@ -548,19 +549,13 @@ input::placeholder {
   min-height: calc(100svh - var(--head) - env(safe-area-inset-top));
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   margin-inline: auto;
   padding: 0.6rem 0.6rem calc(10.75rem + env(safe-area-inset-bottom));
 }
 
-/* Room above a long list lets its top card scroll down into thumb reach. */
-.app-shell-busy .content-stack {
-  padding-top: 38vh;
-}
-
 .section-heading {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   margin: 0 0.35rem 0.45rem;
@@ -2113,11 +2108,6 @@ input::placeholder {
   }
 }
 
-/* Editing needs the room more than the picture does. */
-.app-shell:has(.family-editor[open]) {
-  --head: 9rem;
-}
-
 /* On short phones an open editor needs the whole screen; ENTER returns on Close or Save. */
 @media (max-height: 700px) {
   body:has(.family-editor[open]) .entry-dock,
@@ -2136,12 +2126,18 @@ input::placeholder {
 
 /* Sideways phones: the count alone, no picture. */
 @media (max-height: 480px) {
-  .app-shell,
-  .app-shell:has(.family-editor[open]) {
+  .app-shell {
     --head: 4rem;
   }
 
   .status-header .aura-scene {
+    display: none;
+  }
+}
+
+/* The header already shows this count, and the switch needs the room. */
+@media (max-width: 480px) {
+  .section-count {
     display: none;
   }
 }

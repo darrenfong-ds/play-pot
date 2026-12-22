@@ -10,7 +10,7 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 - The normal Play Pot count is 15 pax (the app shows pax to staff as "people").
 - Entry above 15 pax uses one simple amber button and a second confirmation. New entry above the maximum of 20 is always blocked, shown in red.
 - Colours keep one meaning each: violet (green in Theme 1) for adding or safe actions, amber for over the normal 15 or overdue, red for checking out, deleting, resetting, or the stop at 20.
-- `Theme 1` (the cute blue pot) and `Theme 2` (the dark aura) change only the look. The switch is above `Inside now` and on the PIN screen; each phone remembers its own choice, and a phone that has not chosen shows Theme 2.
+- `Theme 1` (the cute blue pot) and `Theme 2` (the dark aura) change only the look. The switch is beside `Inside now` and on the PIN screen; each phone remembers its own choice, and a phone that has not chosen shows Theme 2.
 - Each family starts with a 15-minute limit. Tapping a family's details opens `Edit`, where staff can adjust the limit one minute at a time. A count increase above 15 pax still needs confirmation.
 - Family numbers are allocated only on successful entry. They continue while an active or recent recovery record exists, then restart at #1 when the tracker is completely empty.
 - The entry button locks for 700 milliseconds after the first tap and shows `Added ✓` after a verified phone save. This prevents a rapid double tap without slowing the next family.
@@ -18,7 +18,7 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 - Visual identifiers should be short, neutral clothing or object descriptions. Do not record names, ethnicity, nationality, ticket numbers, photos, or dates of birth.
 - A compact `Next due` strip always points to the family whose timer reaches its limit first. It is an indicator only and never performs an automatic OUT.
 - On Android phones, two long vibrations mean a family's time has just run out. This needs Play Pot open on screen; if the phone was locked or in another app, it vibrates when staff return. iPhones cannot vibrate, so the edge of the screen also flashes amber on every phone.
-- Families are listed by due time: the family due next is at the bottom, directly above the `Enter` button, and newer families are higher up. Space above the list lets staff pull any family down into thumb reach, and each timer fills up as its time is used.
+- Families are listed by due time: the family due next is at the bottom, directly above the `Enter` button, and newer families are higher up. In Theme 1, space above a long list lets staff pull any family down into thumb reach. In Theme 2 the picture stays small and the list has the rest of the screen. In both, each timer fills up as its time is used.
 
 ## Device memory and read-only live view
 
