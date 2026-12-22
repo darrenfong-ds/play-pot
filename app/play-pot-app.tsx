@@ -158,7 +158,7 @@ function CountStepper({
   units,
   value,
   onChange,
-  min = 0,
+  min = 1,
   max = FLEX_CAPACITY,
 }: {
   label: string;
@@ -439,8 +439,8 @@ export default function PlayPotApp() {
   const [recoveryRequired, setRecoveryRequired] = useState(false);
   const [unsaved, setUnsaved] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const [customAdults, setCustomAdults] = useState(0);
-  const [customChildren, setCustomChildren] = useState(0);
+  const [customAdults, setCustomAdults] = useState(1);
+  const [customChildren, setCustomChildren] = useState(1);
   const [visual, setVisual] = useState("");
   const [pending, setPending] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -1045,8 +1045,8 @@ export default function PlayPotApp() {
       });
       recorded = saved;
       if (saved) {
-        setCustomAdults(0);
-        setCustomChildren(0);
+        setCustomAdults(1);
+        setCustomChildren(1);
         setVisual("");
         vibrate();
       }
@@ -1249,8 +1249,8 @@ export default function PlayPotApp() {
         : "Reset not saved: this phone could not save it. Try again.",
     });
     if (saved) {
-      setCustomAdults(0);
-      setCustomChildren(0);
+      setCustomAdults(1);
+      setCustomChildren(1);
       setVisual("");
       vibrate();
     }
@@ -1402,21 +1402,11 @@ export default function PlayPotApp() {
   const paxInside = currentPax(state);
   const remaining = spacesLeft(state);
   const slotsLeftToFifteen = Math.max(0, remaining);
-  // Counts start at 0 so ENTER cannot record a family nobody has counted.
-  const countReady = customAdults >= 1 && customChildren >= 1;
-  // Until then, capacity is checked against the smallest family: 1 adult + 1 child.
-  const selectedPax = Math.max(1, customAdults) + Math.max(1, customChildren);
+  const selectedPax = customAdults + customChildren;
   const projectedPax = paxInside + selectedPax;
   const fits = projectedPax <= CAPACITY;
   const canFlex =
     projectedPax > CAPACITY && projectedPax <= FLEX_CAPACITY;
-  const awaitingCount = !countReady && (fits || canFlex);
-  const countPrompt =
-    customAdults === customChildren
-      ? "Set count"
-      : customAdults === 0
-        ? "Add an adult"
-        : "Add a child";
   const restoreProjectedPax = restoreCandidate
     ? paxInside + familyPax(restoreCandidate)
     : paxInside;
@@ -1674,14 +1664,14 @@ export default function PlayPotApp() {
             label="Adults"
             units={["adult", "adults"]}
             value={customAdults}
-            max={FLEX_CAPACITY - Math.max(1, customChildren)}
+            max={FLEX_CAPACITY - customChildren}
             onChange={setCustomAdults}
           />
           <CountStepper
             label="Children"
             units={["child", "children"]}
             value={customChildren}
-            max={FLEX_CAPACITY - Math.max(1, customAdults)}
+            max={FLEX_CAPACITY - customAdults}
             onChange={setCustomChildren}
           />
         </div>
@@ -1704,11 +1694,11 @@ export default function PlayPotApp() {
           <button
             type="button"
             className={`commit-family-button ${
-              awaitingCount ? "commit-awaiting" : !fits ? "commit-overflow" : ""
+              !fits ? "commit-overflow" : ""
             } ${!fits && !canFlex ? "commit-blocked" : ""} ${
               entryLocked && entryRecorded ? "commit-recorded" : ""
             }`}
-            disabled={busy || entryLocked || !countReady || (!fits && !canFlex)}
+            disabled={busy || entryLocked || (!fits && !canFlex)}
             aria-busy={entryLocked}
             onClick={(event) => {
               if (canFlex) {
@@ -1722,9 +1712,7 @@ export default function PlayPotApp() {
               ? entryRecorded
                 ? "Added ✓"
                 : "One moment…"
-              : awaitingCount
-                ? countPrompt
-                : fits || canFlex
+              : fits || canFlex
                 ? `Enter ${selectedPax} people`
                 : paxInside >= FLEX_CAPACITY
                   ? `Full at ${FLEX_CAPACITY} · no entry`

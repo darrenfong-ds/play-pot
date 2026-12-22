@@ -19,15 +19,13 @@ function toPixels(value) {
   return Number(match[1]) * (match[2] === "rem" ? 16 : 1);
 }
 
-test("keeps ENTER off until staff set the adult and child counts", async () => {
+test("starts every family at 1 adult and 1 child", async () => {
   const client = await readSource("app/play-pot-app.tsx");
-  assert.match(client, /\[customAdults, setCustomAdults\] = useState\(0\)/);
-  assert.match(client, /\[customChildren, setCustomChildren\] = useState\(0\)/);
-  // Both an entry and a full reset return the counts to 0.
-  assert.equal(client.match(/setCustomAdults\(0\)/g)?.length, 2);
-  assert.equal(client.match(/setCustomChildren\(0\)/g)?.length, 2);
-  assert.match(client, /countReady = customAdults >= 1 && customChildren >= 1/);
-  assert.match(client, /disabled=\{busy \|\| entryLocked \|\| !countReady \|\|/);
+  assert.match(client, /\[customAdults, setCustomAdults\] = useState\(1\)/);
+  assert.match(client, /\[customChildren, setCustomChildren\] = useState\(1\)/);
+  // Both an entry and a full reset return the counts to 1.
+  assert.equal(client.match(/setCustomAdults\(1\)/g)?.length, 2);
+  assert.equal(client.match(/setCustomChildren\(1\)/g)?.length, 2);
 });
 
 test("alerts once when a family becomes due, and again only if its time is extended", async () => {
