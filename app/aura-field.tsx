@@ -86,7 +86,7 @@ void main() {
   vec2 cell = floor(grid);
   float seed = hash(cell);
   vec2 spot = fract(grid) - 0.5 - 0.32 * vec2(sin(time * 1.7 + seed * 40.0), cos(seed * 70.0));
-  float ember = smoothstep(0.13, 0.0, length(spot)) * step(0.84, seed);
+  float ember = smoothstep(0.13, 0.0, length(spot)) * step(0.84, seed) * smoothstep(0.4, 0.7, height);
   colour += bright * ember * (1.0 - uv.y) * 1.3;
 
   gl_FragColor = vec4(colour, 1.0);
@@ -97,8 +97,12 @@ function mix(from: Colour, to: Colour, amount: number): Colour {
   return [0, 1, 2].map((i) => from[i] + (to[i] - from[i]) * amount) as Colour;
 }
 
+// A low, dim glow: what is left when nobody is inside.
+const RESTING: Aura = { height: 0.34, deep: [0.04, 0.08, 0.42], bright: [0.16, 0.3, 0.72] };
+
 /** Blue when quiet, violet as it fills, gold above 15 and crimson at the stop. */
-function auraFor(mood: AuraMood, fill: number): Aura {
+function auraFor(mood: AuraMood, fill: number, resting: boolean): Aura {
+  if (resting) return RESTING;
   const height = 0.95 + 0.45 * Math.min(1, fill);
   if (mood === "full") return { height, deep: [0.6, 0.02, 0.1], bright: [1, 0.3, 0.33] };
   if (mood === "over") return { height, deep: [0.62, 0.27, 0.01], bright: [1, 0.74, 0.22] };
@@ -110,6 +114,17 @@ function auraFor(mood: AuraMood, fill: number): Aura {
   };
 }
 
+function settled(shown: Aura, target: Aura) {
+  return (
+    Math.abs(shown.height - target.height) < 0.004 &&
+    [0, 1, 2].every(
+      (i) =>
+        Math.abs(shown.deep[i] - target.deep[i]) < 0.004 &&
+        Math.abs(shown.bright[i] - target.bright[i]) < 0.004,
+    )
+  );
+}
+
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -118,16 +133,27 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   return shader;
 }
 
-/** Decoration only. Without WebGL the CSS glow behind it shows instead. */
-export function AuraField({ mood = "safe", fill }: { mood?: AuraMood; fill: number }) {
+/**
+ * Decoration only. Without WebGL the CSS glow behind it shows instead.
+ * While resting, the flames die down and drawing stops until someone enters.
+ */
+export function AuraField({
+  mood = "safe",
+  fill,
+  resting = false,
+}: {
+  mood?: AuraMood;
+  fill: number;
+  resting?: boolean;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const targetRef = useRef<Aura>(auraFor(mood, fill));
-  const redrawRef = useRef<() => void>(() => undefined);
+  const targetRef = useRef<Aura>(auraFor(mood, fill, resting));
+  const wakeRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
-    targetRef.current = auraFor(mood, fill);
-    redrawRef.current();
-  }, [mood, fill]);
+    targetRef.current = auraFor(mood, fill, resting);
+    wakeRef.current();
+  }, [mood, fill, resting]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -189,6 +215,7 @@ export function AuraField({ mood = "safe", fill }: { mood?: AuraMood; fill: numb
         bright: mix(shown.bright, target.bright, 0.08),
       };
       draw();
+      if (target === RESTING && settled(shown, target)) window.cancelAnimationFrame(frame);
     };
     const start = () => {
       window.cancelAnimationFrame(frame);
@@ -208,9 +235,7 @@ export function AuraField({ mood = "safe", fill }: { mood?: AuraMood; fill: numb
       delete canvas.dataset.live;
     };
 
-    redrawRef.current = () => {
-      if (calm.matches) start();
-    };
+    wakeRef.current = start;
     resize.observe(canvas);
     document.addEventListener("visibilitychange", start);
     calm.addEventListener("change", start);
@@ -222,7 +247,7 @@ export function AuraField({ mood = "safe", fill }: { mood?: AuraMood; fill: numb
       document.removeEventListener("visibilitychange", start);
       calm.removeEventListener("change", start);
       canvas.removeEventListener("webglcontextlost", lost);
-      redrawRef.current = () => undefined;
+      wakeRef.current = () => undefined;
     };
   }, []);
 

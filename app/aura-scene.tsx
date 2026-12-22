@@ -92,7 +92,11 @@ export function AuraScene({
 
   return (
     <div className="aura-scene" aria-hidden="true">
-      <AuraField mood={mood} fill={(pax ?? Math.max(count, 8)) / PLACES} />
+      <AuraField
+        mood={mood}
+        fill={(pax ?? Math.max(count, 8)) / PLACES}
+        resting={count === 0}
+      />
       <div
         className="aura-crowd"
         style={{
