@@ -6,6 +6,7 @@ Staff capacity and family-timer tracker for the Play Pot area at Children's Muse
 
 - **Never upgrade dependencies.** Install with `pnpm install --frozen-lockfile` only. Don't run `pnpm update`, `pnpm add`, or anything else that changes `package.json` versions or `pnpm-lock.yaml`. If pnpm is missing, enable it with `corepack enable` (the version is pinned by `packageManager` in `package.json`).
 - **Run `pnpm test` before any deploy. Every test must pass.** Never weaken, skip, or delete a test to make it pass. If a test genuinely needs to change, show the owner the diff and explain why *before* making the change.
+- **Check line endings before treating a test failure as real.** Git on this Windows machine checks files out as CRLF, which breaks a source-text regex in `tests/shift-safety.test.mjs`. Convert tracked text files to LF and run again. Don't edit the test.
 - **Never touch secrets or `.env.local`.** Don't read, edit, print, or commit them. Production secrets are managed in the Cloudflare dashboard, not from this repo.
 - **After every commit, push to `origin`** (the private GitHub backup, `darrenfong-ds/play-pot`). Push the current branch with a plain `git push`; never force-push.
 - **Never deploy without asking first.** This includes `wrangler deploy`, `wrangler d1 ... --remote`, `wrangler secret`, and any other command that changes the live Cloudflare account.
@@ -23,6 +24,7 @@ Staff capacity and family-timer tracker for the Play Pot area at Children's Muse
 - `app/play-pot-local.ts`: pure state logic for one phone's record (admit, OUT, undo, restore, delete, edit, purge, numbering). Every action returns a new state and never mutates the old one.
 - `app/play-pot-app.tsx`: the client UI. It handles PIN unlock, persists to `localStorage` with a backup copy, and runs confirmation dialogs, the entry lock, and the best-effort live sync to `/api/live`.
 - `app/live-view-core.ts`, `app/api/live`, `app/api/admin/live`, `app/admin/`: the anonymous read-only mirror in D1 and the owner's view-only dashboard.
+- `app/guest-auth.ts`, `app/guest-session-core.ts`, `app/api/guest`: the staff PIN session. `app/admin-auth.ts`, `app/api/admin/session`: the owner's sign-in.
 - `worker/index.ts`: the Worker entry. `drizzle/`: the D1 migration SQL.
 - `tests/`: `pnpm test` runs `vinext build` and then `node --test tests/*.test.mjs`. Some tests check source text with regexes, so renaming UI strings or constants can break them.
 
