@@ -10,7 +10,7 @@ The site is an installable web app. Staff use the shared six-digit staff PIN to 
 - The normal Play Pot count is 15 pax (the app shows pax to staff as "people").
 - Entry above 15 pax uses one simple amber button and a second confirmation. New entry above the maximum of 20 is always blocked, shown in red.
 - Colours keep one meaning each: violet (green in Jolly, Breezy and Bubbly) for adding or safe actions, amber for over the normal 15 or overdue, red for checking out, deleting, resetting, or the stop at 20.
-- `Jolly` (the cute blue pot), `Quiet` (the dark aura), `Breezy` (Peranakan flowers, with larger small print) and `Bubbly` (an aquarium) change only the look. The switch is beside `Inside now` and on the PIN screen; each phone remembers its own choice, and a phone that has not chosen shows Jolly.
+- `Jolly` (the cute blue pot), `Quiet` (the dark aura), `Breezy` (Peranakan flowers, with larger small print) and `Bubbly` (an aquarium of sea creatures, some cute and some deep-sea monsters) change only the look. The switch is beside `Inside now` and on the PIN screen; each phone remembers its own choice, and a phone that has not chosen shows Jolly.
 - In Jolly and Quiet the people at the top stand still until someone taps one of them. In Bubbly the sea creatures drift slowly, and a tapped one does a trick. It is only for fun and changes nothing.
 - The pause button beside the theme names turns the animations off in every theme, and the play button turns them on again. Each phone remembers this too. Timers, counts and colours work the same either way.
 - Each family starts with a 15-minute limit. Tapping a family's details opens `Edit`, where staff can adjust the limit one minute at a time. A count increase above 15 pax still needs confirmation.

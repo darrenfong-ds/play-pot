@@ -33,3 +33,14 @@ test("colours every sea creature's family", async () => {
   assert.equal(kinds, Number(life.match(/KINDS = (\d+)/)[1]));
   assert.equal(css.match(/\.sea-tone-\d \{/g).length, tones);
 });
+
+test("gives the monsters a dark colour for every family too", async () => {
+  const [life, css] = await Promise.all(["app/sea-life.tsx", "app/theme-4.css"].map(read));
+  const tones = Number(life.match(/TONES = (\d+)/)[1]);
+  assert.equal(css.match(/\.sea-dark-\d \{/g).length, tones);
+  const creatures = life.match(/CREATURES = \[([^\]]+)\]/)[1].split(",").map((name) => name.trim());
+  assert.equal(new Set(creatures).size, creatures.length);
+  for (const name of life.match(/MONSTERS[^=]*= \[([^\]]+)\]/)[1].split(",")) {
+    assert.ok(creatures.includes(name.trim()), name);
+  }
+});
