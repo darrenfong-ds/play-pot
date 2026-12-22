@@ -49,3 +49,12 @@ test("offers both themes on the staff and owner screens", async () => {
     assert.equal((await read(path)).match(/<ThemeSwitch \/>/g)?.length, 2);
   }
 });
+
+test("sizes full-height screens to fit with the phone's address bar showing", async () => {
+  for (const path of ["app/globals.css", "app/theme-1.css"]) {
+    const css = await read(path);
+    for (const [rule] of css.matchAll(/min-height: (?:calc\()?100vh[^;]*;\s*[^;}]*/g)) {
+      assert.match(rule, /;\s*min-height: (?:calc\()?100svh/, path);
+    }
+  }
+});

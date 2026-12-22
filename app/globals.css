@@ -338,9 +338,11 @@ input::placeholder {
 /* ---------- Count, spaces, reset ---------- */
 
 /* --head is the scene's height. It never changes, so the list keeps the rest of the screen. */
+/* svh is the screen with the address bar showing, so a short list never scrolls. */
 .app-shell {
   --head: 9rem;
   min-height: 100vh;
+  min-height: 100svh;
 }
 
 .status-header {
@@ -1726,6 +1728,7 @@ input::placeholder {
 .admin-live-shell {
   width: min(100%, 980px);
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0 auto;
   padding: 1rem 0.8rem calc(2rem + env(safe-area-inset-bottom));
 }
