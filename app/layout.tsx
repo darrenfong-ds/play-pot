@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import "./theme-1.css";
 import "./theme-3.css";
+import "./theme-4.css";
 import { MOTION_BOOT, THEME_BOOT } from "./theme-key";
 
 export async function generateMetadata(): Promise<Metadata> {

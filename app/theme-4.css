@@ -1,0 +1,400 @@
+/*
+ * Theme 4: the aquarium. Sea creatures over a sandy bed, one pearl per person.
+ * It wears Theme 1's class too, so this file only recolours and redraws; the
+ * layout stays the same in every theme.
+ */
+:root:where(.theme-4) {
+  --page: #0b4a73;
+  --page-deep: #073755;
+  --surface: #ffffff;
+  --surface-soft: #e4f4fa;
+  --ink: #0b2c47;
+  --muted: #46617a;
+  --line: #c5e0ec;
+  --field-line: #6d8ea6;
+  --sky-safe: #83dcf2;
+  --sky-over: #ffc845;
+  --sky-full: #ff9185;
+  --aqua: #5fe3cf;
+  --aqua-deep: #0e8577;
+  --due-time: #0b2c47;
+  --page-shadow: rgba(4, 28, 46, 0.3);
+  --overlay: rgba(4, 28, 46, 0.74);
+}
+
+/* A few bubbles rising up the glass. */
+:where(.theme-4) body {
+  background: radial-gradient(circle, transparent 5px, rgba(255, 255, 255, 0.11) 5.6px 6.6px, transparent 7.2px) 0 0 / 131px 173px,
+    radial-gradient(circle, transparent 2.6px, rgba(255, 255, 255, 0.14) 3.2px 4px, transparent 4.6px) 47px 61px / 109px 127px,
+    linear-gradient(#0f6596, var(--page) 60%, var(--page-deep)),
+    var(--page);
+}
+
+/* ---------- The tank ---------- */
+
+/* Seaweed and coral at both ends, and light falling from the surface. */
+:where(.theme-4) .pot-scene::before {
+  inset: -5rem 0 0;
+  width: auto;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M14 90C4 74 24 64 13 46S20 24 13 10M30 90C22 78 38 70 30 56S36 42 31 34' stroke='%231f9d84' stroke-width='7'/%3E%3Cpath d='M56 90V66M56 80L44 68V60M56 76L68 64V56' stroke='%23f0718f' stroke-width='7'/%3E%3C/g%3E%3C/svg%3E") left -0.2rem bottom / 4.6rem no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M76 90C86 74 66 62 77 44S70 22 77 6M60 90C68 78 52 68 60 54S54 40 59 30' stroke='%231f9d84' stroke-width='7'/%3E%3Cpath d='M32 90V70M32 84L22 74V66M32 80L42 70V62' stroke='%239a6fe0' stroke-width='7'/%3E%3C/g%3E%3C/svg%3E") right -0.2rem bottom / 4.6rem no-repeat,
+    linear-gradient(105deg, transparent 12%, rgba(255, 255, 255, 0.34) 16% 24%, transparent 30% 42%, rgba(255, 255, 255, 0.26) 47% 52%, transparent 58% 70%, rgba(255, 255, 255, 0.3) 75% 86%, transparent 91%);
+  transform: none;
+}
+
+/* The owner page has more text above its tank. */
+:where(.theme-4) .admin-live-header > .pot-scene::before {
+  inset: -12rem 0 0;
+}
+
+:where(.theme-4) .pot-hole {
+  fill: none;
+}
+
+:where(.theme-4) .pot-lip {
+  fill: #f7dfa4;
+  stroke: #b98a3c;
+}
+
+:where(.theme-4) .pot-shine {
+  stroke: #fff3cf;
+}
+
+:where(.theme-4) .pot-studs i {
+  border-color: #a87a30;
+  background: #e2bf78;
+}
+
+:where(.theme-4) .pot-studs .stud-on {
+  border-color: var(--ink);
+  background: #fff;
+}
+
+:where(.theme-4) .pot-studs .stud-extra {
+  border-color: #a36200;
+}
+
+:where(.theme-4) .pot-studs .stud-extra.stud-on {
+  background: #ff9d00;
+}
+
+/* ---------- The sea creatures ---------- */
+
+/* They swim at different depths, so a full tank still shows everyone. */
+:where(.theme-4) .fig {
+  bottom: calc(var(--level, 4rem) - var(--tall) * var(--middle, 0.57));
+  left: calc(50% + var(--seat) * min(var(--wide) * 1.02, 88cqw / var(--count)));
+}
+
+:where(.theme-4) .fig:nth-child(3n + 2) {
+  --level: 2.35rem;
+}
+
+:where(.theme-4) .fig:nth-child(3n) {
+  --level: 3.15rem;
+}
+
+/* Where the middle of the drawing sits in its frame, so the sand hides nobody. */
+:where(.theme-4) .fig-child {
+  --middle: 0.41;
+}
+
+:where(.theme-4) .fig-hop {
+  animation: swim-in 1100ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--wait, 0ms) both;
+}
+
+:where(.theme-4) .fig-leaving .fig-hop {
+  animation: swim-out 760ms ease-in var(--wait, 0ms) both;
+}
+
+/* Only the whole creature drifts, which costs a phone very little. */
+:where(.theme-4) .fig .fig-art {
+  transform-origin: 50% 44%;
+  animation: drift 7s ease-in-out calc(var(--seat) * 900ms - 20s) infinite;
+}
+
+:where(.theme-4) .fig-overdue .fig-art {
+  animation-duration: 3s;
+}
+
+:where(.theme-4) .sea-skin,
+:where(.theme-4) .sea-deep,
+:where(.theme-4) .sea-pale {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+:where(.theme-4) .sea-skin {
+  fill: var(--skin);
+}
+
+:where(.theme-4) .sea-deep {
+  fill: var(--deep);
+}
+
+:where(.theme-4) .sea-pale,
+:where(.theme-4) .sea-belly,
+:where(.theme-4) .sea-spot {
+  fill: var(--pale);
+}
+
+:where(.theme-4) .sea-band,
+:where(.theme-4) .sea-arm,
+:where(.theme-4) .sea-arm-edge,
+:where(.theme-4) .sea-line {
+  fill: none;
+  stroke-linecap: round;
+}
+
+:where(.theme-4) .sea-band {
+  stroke: var(--pale);
+  stroke-width: 5;
+}
+
+:where(.theme-4) .sea-arm {
+  stroke: var(--skin);
+  stroke-width: 5.4;
+}
+
+:where(.theme-4) .sea-arm-edge {
+  stroke: var(--ink);
+  stroke-width: 10;
+}
+
+:where(.theme-4) .sea-line {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+:where(.theme-4) .sea-eye {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+:where(.theme-4) .sea-pupil,
+:where(.theme-4) .sea-mouth {
+  fill: var(--ink);
+}
+
+:where(.theme-4) .sea-tone-0 {
+  --skin: #ff7d4f;
+  --pale: #ffffff;
+  --deep: #e2552b;
+}
+
+:where(.theme-4) .sea-tone-1 {
+  --skin: #a5e36b;
+  --pale: #d9f7a8;
+  --deep: #3fa45b;
+}
+
+:where(.theme-4) .sea-tone-2 {
+  --skin: #ff93bd;
+  --pale: #ffd9e8;
+  --deep: #e0588f;
+}
+
+:where(.theme-4) .sea-tone-3 {
+  --skin: #b795f5;
+  --pale: #eadfff;
+  --deep: #7f56cf;
+}
+
+:where(.theme-4) .sea-tone-4 {
+  --skin: #4b86f0;
+  --pale: #d3e5ff;
+  --deep: #2657bd;
+}
+
+/* Overdue creatures turn amber, on the card too, and swim faster. */
+:where(.theme-4) .family-card-due .fig-art,
+:where(.theme-4) .fig-overdue .fig-art {
+  --skin: #ffc02e;
+  --pale: #fff0c2;
+  --deep: #d98a00;
+}
+
+:where(.theme-4) .sea-star {
+  position: absolute;
+  bottom: 0.7rem;
+  left: 50%;
+  width: 2.8rem;
+  margin-left: -1.4rem;
+}
+
+:where(.theme-4) .sea-star-body {
+  fill: #ff8f6b;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+/* ---------- A tapped creature ---------- */
+
+/* Both tricks start and end at rest and last --dance, so nothing jumps. */
+:where(.theme-4) .fig-dance {
+  z-index: 3;
+}
+
+:where(.theme-4) .fig-dance .sea-body {
+  transform-box: view-box;
+  transform-origin: 30px 38px;
+  animation: sea-loop var(--dance) ease-in-out both;
+}
+
+:where(.theme-4) .dance-1 .sea-body,
+:where(.theme-4) .dance-3 .sea-body {
+  animation-name: sea-dash;
+}
+
+:where(.theme-4) .sea-bubbles {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+:where(.theme-4) .fig-child .sea-bubbles {
+  left: 14%;
+  width: 72%;
+}
+
+:where(.theme-4) .sea-bubbles circle {
+  fill: rgba(255, 255, 255, 0.6);
+  stroke: #fff;
+  stroke-width: 1.6;
+  opacity: 0;
+  animation: sea-bubble 1600ms ease-out 3;
+}
+
+:where(.theme-4) .sea-bubbles circle:nth-child(2) {
+  animation-delay: 300ms;
+  animation-iteration-count: 2;
+}
+
+:where(.theme-4) .sea-bubbles circle:nth-child(3) {
+  animation-delay: 700ms;
+  animation-iteration-count: 2;
+}
+
+:where(.theme-4) .sea-bubbles circle:nth-child(4) {
+  animation-delay: 1100ms;
+  animation-iteration-count: 2;
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(-5%, 3%) rotate(-4deg);
+  }
+  50% {
+    transform: translate(5%, -3%) rotate(4deg);
+  }
+}
+
+@keyframes swim-in {
+  from {
+    opacity: 0;
+    transform: translateX(-45vw) rotate(-8deg);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes swim-out {
+  to {
+    opacity: 0;
+    transform: translateX(45vw) rotate(-10deg);
+  }
+}
+
+@keyframes sea-loop {
+  0%,
+  100% {
+    transform: none;
+  }
+  10% {
+    transform: translateX(-6px) rotate(8deg);
+  }
+  45%,
+  55% {
+    transform: rotate(-360deg) scale(1.15);
+  }
+  90% {
+    transform: translateX(-6px) rotate(-712deg);
+  }
+  99.99% {
+    transform: rotate(-720deg);
+  }
+}
+
+@keyframes sea-dash {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translateX(-10px) scaleX(0.9);
+  }
+  30% {
+    transform: translateX(26px) scaleX(1.15);
+  }
+  36%,
+  40% {
+    transform: translateX(26px) scaleX(-1);
+  }
+  62% {
+    transform: translateX(-26px) scaleX(-1.15);
+  }
+  68%,
+  72% {
+    transform: translateX(-26px) scaleX(1);
+  }
+}
+
+@keyframes sea-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+
+/* ---------- Cards and buttons ---------- */
+
+/* The whole creature shows on the card, so it needs no edge to stand behind. */
+:where(.theme-4) .family-face {
+  border-bottom: 0;
+}
+
+:where(.theme-4) .family-card,
+:where(.theme-4) .admin-device-card {
+  border-color: #6fb4d3;
+  box-shadow: 0 3px 0 #052c45;
+}
+
+:where(.theme-4) .family-card-due {
+  border-color: var(--amber-strong);
+}
+
+:where(.theme-4) .entry-dock {
+  box-shadow: 0 -4px 0 #f7dfa4;
+}
+
+:where(.theme-4) .guest-form > button:disabled,
+:where(.theme-4) .admin-login-card button:disabled {
+  background: #86b7cf;
+}

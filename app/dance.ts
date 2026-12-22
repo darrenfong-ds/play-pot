@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { wantsLessMotion } from "./tapped";
 
 // Theme 1's characters stand still until someone taps one, and then that one
-// dances. The moves themselves are in theme-1.css.
+// dances. The moves themselves are in theme-1.css. A tapped sea creature in Theme 4
+// does a trick for just as long, from theme-4.css.
 
 /** Must match --dance in theme-1.css, so a dance is never cut short. */
 export const DANCE_MS = 4800;

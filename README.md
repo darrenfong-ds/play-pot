@@ -15,7 +15,7 @@ A mobile web app I built to replace manual session tracking at the Play Pot area
   <img src="docs/screenshots/03-owner-dashboard.png" width="500" alt="Owner's view-only live dashboard showing each staff phone's families, headcount and timers" />
 </p>
 
-<sub>Screenshots use made-up demo families. Each phone can switch between three themes: Jolly, Quiet and Breezy. The pause button turns the animations off.</sub>
+<sub>Screenshots use made-up demo families. Each phone can switch between four themes: Jolly, Quiet, Breezy and Bubbly (an aquarium). The pause button turns the animations off.</sub>
 
 ## The problem
 
@@ -55,7 +55,7 @@ I defined the requirements and operating rules and gathered staff feedback. The 
 - **App:** React 19, TypeScript, vinext (a Next.js-style framework on Vite), and an installable web app (PWA).
 - **Data:** each phone keeps its own record in the browser, and syncing is best-effort, so a dropped connection doesn't stop staff from recording entries. An anonymous read-only copy syncs to **Cloudflare D1** (SQLite) for the owner's live view.
 - **Hosting and security:** Cloudflare Workers. Staff and owner sessions use signed (HMAC-SHA-256) cookies, and secrets live in Cloudflare, not in the code.
-- **Quality:** 50 automated tests (`node:test`) cover the capacity rules, timers, numbering, reset, the live view, shift safety, opening offline and the themes.
+- **Quality:** 53 automated tests (`node:test`) cover the capacity rules, timers, numbering, reset, the live view, shift safety, opening offline and the themes.
 
 ## Run it locally
 

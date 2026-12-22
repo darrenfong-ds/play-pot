@@ -2479,6 +2479,20 @@ input::placeholder {
   .section-count {
     display: none;
   }
+
+  .section-heading .theme-switch {
+    gap: 0;
+  }
+
+  .section-heading .theme-switch button {
+    padding: 0 0.34rem;
+    font-size: 0.8rem;
+  }
+
+  .section-heading .theme-switch .motion-button {
+    width: 2rem;
+    padding: 0;
+  }
 }
 
 @media (min-width: 680px) {
@@ -2539,18 +2553,18 @@ input::placeholder {
   }
 }
 
-/* The narrowest phones only just fit the three names beside the heading. */
+/* The narrowest phones only just fit the four names beside the heading. */
 @media (max-width: 349px) {
-  .section-heading .theme-switch {
-    gap: 0;
+  .section-heading .theme-switch button {
+    padding: 0 0.2rem;
+    font-size: 0.76rem;
   }
 
-  .section-heading .theme-switch button {
-    padding: 0 0.4rem;
-    font-size: 0.78rem;
+  .section-heading h2 {
+    font-size: 1rem;
   }
 
   .section-heading .theme-switch .motion-button {
-    width: 2rem;
+    width: 1.8rem;
   }
 }

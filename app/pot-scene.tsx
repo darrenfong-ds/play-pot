@@ -2,10 +2,14 @@ import type { CSSProperties } from "react";
 import { useDancers } from "./dance";
 import { Flower, Sprout } from "./flower";
 import { useStill } from "./motion";
+import { Bubbles, SeaCreature, Starfish } from "./sea-life";
 import { tappedPerson } from "./tapped";
 
 // The pot is decoration that also counts: one character per person, one stud
 // per place. The numbers beside it carry the same facts for screen readers.
+
+/** Who is in the pot: Theme 1 has characters, Theme 3 flowers, Theme 4 sea creatures. */
+export type Cast = "people" | "flowers" | "sea";
 
 export type PotFamily = {
   id: string;
@@ -154,19 +158,19 @@ function Figure({
   );
 }
 
-/** Theme 1 seats characters in the pot, Theme 3 flowers. */
 function Person({
   familyNumber,
   worried,
   move,
-  flowers,
+  cast,
 }: {
   familyNumber: number;
   worried?: boolean;
   move?: number;
-  flowers?: boolean;
+  cast?: Cast;
 }) {
-  return flowers ? (
+  if (cast === "sea") return <SeaCreature familyNumber={familyNumber} />;
+  return cast === "flowers" ? (
     <Flower familyNumber={familyNumber} />
   ) : (
     <Figure familyNumber={familyNumber} worried={worried} move={move} />
@@ -176,20 +180,20 @@ function Person({
 /** One small face, so a card can be matched to its characters in the pot. */
 export function FamilyFace({
   familyNumber,
-  flowers,
+  cast,
 }: {
   familyNumber: number;
-  flowers?: boolean;
+  cast?: Cast;
 }) {
   return (
     <span className="family-face" aria-hidden="true">
-      <Person familyNumber={familyNumber} flowers={flowers} />
+      <Person familyNumber={familyNumber} cast={cast} />
     </span>
   );
 }
 
 /** A family looking over the top edge of a confirmation sheet. */
-export function FamilyPeek({ family, flowers }: { family: PotFamily; flowers?: boolean }) {
+export function FamilyPeek({ family, cast }: { family: PotFamily; cast?: Cast }) {
   const people = [
     ...Array.from({ length: family.adults }, () => "adult"),
     ...Array.from({ length: family.children }, () => "child"),
@@ -198,7 +202,7 @@ export function FamilyPeek({ family, flowers }: { family: PotFamily; flowers?: b
     <div className="family-peek" aria-hidden="true">
       {people.map((kind, index) => (
         <span key={index} className={`peek-${kind}`}>
-          <Person familyNumber={family.familyNumber} flowers={flowers} />
+          <Person familyNumber={family.familyNumber} cast={cast} />
         </span>
       ))}
     </div>
@@ -209,13 +213,13 @@ export function PotScene({
   families,
   pax,
   normal = 15,
-  flowers = false,
+  cast = "people",
 }: {
   families: PotFamily[];
   /** Lights one stud per person. Leave out where the pot is only a picture. */
   pax?: number;
   normal?: number;
-  flowers?: boolean;
+  cast?: Cast;
 }) {
   const people = [...families]
     .sort((left, right) => left.familyNumber - right.familyNumber)
@@ -229,6 +233,8 @@ export function PotScene({
     ]);
   const count = people.length;
   const still = useStill();
+  // The flowers sway by themselves and do nothing when tapped.
+  const flowers = cast === "flowers";
   const { dancers, dance } = useDancers(!flowers && !still);
 
   return (
@@ -253,6 +259,8 @@ export function PotScene({
       >
         {count === 0 && flowers ? (
           <Sprout />
+        ) : count === 0 && cast === "sea" ? (
+          <Starfish />
         ) : count === 0 ? (
           <span className="pot-eyes"><i /><i /></span>
         ) : (
@@ -279,10 +287,14 @@ export function PotScene({
                     familyNumber={family.familyNumber}
                     worried={family.overdue && move === undefined}
                     move={move}
-                    flowers={flowers}
+                    cast={cast}
                   />
                 </span>
-                {move === undefined ? null : <DanceArms familyNumber={family.familyNumber} />}
+                {move === undefined ? null : cast === "sea" ? (
+                  <Bubbles />
+                ) : (
+                  <DanceArms familyNumber={family.familyNumber} />
+                )}
               </span>
             );
           })

@@ -3,20 +3,28 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { AuraScene, FamilyMark, FamilyStand } from "./aura-scene";
 import { setStill, useStill } from "./motion";
-import { FamilyFace, FamilyPeek, PotScene } from "./pot-scene";
+import { FamilyFace, FamilyPeek, PotScene, type Cast } from "./pot-scene";
 import { asTheme, THEME_CLASSES, THEME_KEY, type Theme } from "./theme-key";
 
-// Theme 1 is the big blue pot, Theme 2 the aura, Theme 3 the Peranakan flowers.
-// The choice belongs to this phone. Classes on <html> carry it, set before the
+// Theme 1 is the big blue pot, Theme 2 the aura, Theme 3 the Peranakan flowers,
+// Theme 4 the aquarium. The choice belongs to this phone. Classes on <html> carry it, set before the
 // first paint in layout.tsx.
 const THEMES = Object.keys(THEME_CLASSES) as Theme[];
-const NAMES: Record<Theme, string> = { "1": "Jolly", "2": "Quiet", "3": "Breezy" };
+const NAMES: Record<Theme, string> = { "1": "Jolly", "2": "Quiet", "3": "Breezy", "4": "Bubbly" };
+// Theme 2 has a scene of its own; the others share the pot and change who is in it.
+const CASTS: Record<Theme, Cast> = { "1": "people", "2": "people", "3": "flowers", "4": "sea" };
 
-const BROWSER_BAR: Record<Theme, string> = { "1": "#121b45", "2": "#07050e", "3": "#4a1730" };
+const BROWSER_BAR: Record<Theme, string> = {
+  "1": "#121b45",
+  "2": "#07050e",
+  "3": "#4a1730",
+  "4": "#0b2c47",
+};
 const listeners = new Set<() => void>();
 
 function currentTheme(): Theme {
   const classes = document.documentElement.classList;
+  if (classes.contains("theme-4")) return "4";
   return classes.contains("theme-3") ? "3" : classes.contains("theme-1") ? "1" : "2";
 }
 
@@ -106,7 +114,7 @@ export function Scene(props: Parameters<typeof AuraScene>[0]) {
       families={props.families}
       pax={props.pax}
       normal={props.normal}
-      flowers={theme === "3"}
+      cast={CASTS[theme]}
     />
   );
 }
@@ -117,7 +125,7 @@ export function FamilyBadge({ familyNumber }: { familyNumber: number }) {
   return theme === "2" ? (
     <FamilyMark familyNumber={familyNumber} />
   ) : (
-    <FamilyFace familyNumber={familyNumber} flowers={theme === "3"} />
+    <FamilyFace familyNumber={familyNumber} cast={CASTS[theme]} />
   );
 }
 
@@ -127,6 +135,6 @@ export function FamilyArt({ family }: { family: SceneFamily }) {
   return theme === "2" ? (
     <FamilyStand family={family} />
   ) : (
-    <FamilyPeek family={family} flowers={theme === "3"} />
+    <FamilyPeek family={family} cast={CASTS[theme]} />
   );
 }
